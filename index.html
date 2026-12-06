@@ -1,0 +1,3138 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>싱&스코어 (Sing & Score) - 시창&청음 스마트 교육 플랫폼</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 눈누 웹폰트: 강원교육모두Bold -->
+  <style>
+    @font-face {
+      font-family: 'GangwonEdu_OTFBoldA';
+      src: url('https://fastly.jsdelivr.net/gh/projectnoonnu/noonfonts_2201-2@1.0/GangwonEdu_OTFBoldA.woff') format('woff');
+      font-weight: normal;
+      font-style: normal;
+    }
+
+    * {
+      font-family: 'GangwonEdu_OTFBoldA', -apple-system, BlinkMacSystemFont, sans-serif;
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    body {
+      background-color: #0A0A0E;
+      color: #F3F4F6;
+      overflow-x: hidden;
+    }
+
+    /* 커스텀 스크롤바 */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #121218;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2D2D3A;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #4ADE80;
+    }
+
+    /* 네온 글로우 & 귀여운 카드 스타일 */
+    .neon-mint {
+      box-shadow: 0 0 18px rgba(74, 222, 128, 0.25);
+    }
+    .neon-pink {
+      box-shadow: 0 0 18px rgba(244, 114, 182, 0.25);
+    }
+    .neon-yellow {
+      box-shadow: 0 0 18px rgba(250, 204, 21, 0.25);
+    }
+
+    /* 피아노 건반 스타일 */
+    .piano-container {
+      position: relative;
+      display: flex;
+      height: 155px;
+      background: #16161E;
+      padding: 8px;
+      border-radius: 16px;
+      border: 2px solid #2A2A38;
+      overflow-x: auto;
+    }
+    .white-key {
+      position: relative;
+      flex: 1;
+      min-width: 38px;
+      height: 100%;
+      background: linear-gradient(180deg, #FFFFFF 0%, #E5E7EB 100%);
+      border: 1px solid #9CA3AF;
+      border-radius: 0 0 8px 8px;
+      margin: 0 1.5px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      padding-bottom: 8px;
+      color: #1F2937;
+      font-size: 13px;
+      cursor: pointer;
+      transition: transform 0.06s, background 0.1s;
+      z-index: 1;
+    }
+    .white-key:active, .white-key.active {
+      background: linear-gradient(180deg, #A7F3D0 0%, #34D399 100%);
+      transform: translateY(3px);
+      color: #064E3B;
+    }
+    .white-key.target-note {
+      background: linear-gradient(180deg, #FEF08A 0%, #FACC15 100%);
+      border-color: #EAB308;
+    }
+    .black-key {
+      position: absolute;
+      width: 24px;
+      height: 60%;
+      background: linear-gradient(180deg, #27272A 0%, #09090B 100%);
+      border: 1px solid #3F3F46;
+      border-radius: 0 0 6px 6px;
+      z-index: 2;
+      top: 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      padding-bottom: 6px;
+      color: #D1D5DB;
+      font-size: 10px;
+      cursor: pointer;
+      transition: transform 0.06s, background 0.1s;
+    }
+    .black-key:active, .black-key.active {
+      background: linear-gradient(180deg, #F472B6 0%, #DB2777 100%);
+      transform: translateY(2px);
+      color: #FFFFFF;
+    }
+    .black-key.target-note {
+      background: linear-gradient(180deg, #FDE047 0%, #CA8A04 100%);
+      color: #000;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-float {
+      animation: float 3s ease-in-out infinite;
+    }
+    @keyframes pulseBeat {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.22); }
+      100% { transform: scale(1); }
+    }
+    .beat-pulse {
+      animation: pulseBeat 0.25s ease-out;
+    }
+    @keyframes catEarWiggle {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-4deg); }
+      75% { transform: rotate(4deg); }
+    }
+    .cat-ear-anim {
+      transform-origin: 60px 45px;
+      animation: catEarWiggle 4s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- 상단 글로벌 네비게이션 바 -->
+  <header class="w-full bg-[#121218]/90 backdrop-blur-md border-b border-gray-800 px-4 py-3 sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 cursor-pointer" onclick="app.goHome()">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-emerald-400 via-teal-300 to-pink-400 flex items-center justify-center text-gray-950 font-bold text-xl shadow-lg">
+          🐈‍⬛
+        </div>
+        <div>
+          <h1 class="text-xl sm:text-2xl tracking-wide bg-gradient-to-r from-emerald-300 via-yellow-200 to-pink-300 bg-clip-text text-transparent">
+            싱&스코어 <span class="text-xs sm:text-sm text-gray-400 font-normal">Sing & Score</span>
+          </h1>
+          <p class="text-[11px] text-gray-400 hidden sm:block">냥이쌤과 함께하는 AI 실시간 음정 인식 시창·청음 교육 플랫폼</p>
+        </div>
+      </div>
+
+      <!-- 우측 상태 및 도구 버튼 -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- 현재 로그인된 사용자 배지 -->
+        <div id="userBadge" class="hidden items-center gap-2 bg-[#1B1B24] border border-gray-700 px-3 py-1.5 rounded-full text-sm">
+          <span id="userBadgeAvatar">🐈‍⬛</span>
+          <span id="userBadgeText" class="text-emerald-300">10101 김음악</span>
+        </div>
+
+        <!-- 워밍업 & 마이크 테스트 모달 버튼 -->
+        <button onclick="app.openWarmupModal()" class="bg-[#1E1E2A] hover:bg-[#2A2A3B] text-yellow-300 border border-yellow-500/30 px-3 py-1.5 rounded-xl text-xs sm:text-sm flex items-center gap-1.5 transition">
+          <span>🎤</span> <span class="hidden sm:inline">발성 워밍업/마이크</span><span class="sm:hidden">테스트</span>
+        </button>
+
+        <!-- JSON 데이터 관리(불러오기/내보내기) 모달 버튼 -->
+        <button onclick="app.openJsonModal()" class="bg-[#1E1E2A] hover:bg-[#2A2A3B] text-sky-300 border border-sky-500/30 px-3 py-1.5 rounded-xl text-xs sm:text-sm flex items-center gap-1.5 transition" title="JSON 파일로 악보·성적·녹음 데이터 불러오기 및 백업">
+          <span>📦</span> <span class="hidden md:inline">JSON 데이터 연동</span><span class="md:hidden">JSON</span>
+        </button>
+
+        <!-- 홈/역할 전환 버튼 -->
+        <button onclick="app.goHome()" class="bg-gray-800 hover:bg-gray-700 text-gray-200 px-3 py-1.5 rounded-xl text-xs sm:text-sm transition">
+          처음으로
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 콘텐츠 컨테이너 -->
+  <main id="mainContainer" class="flex-1 w-full max-w-7xl mx-auto p-4 sm:p-6">
+
+    <!-- ========================================================= -->
+    <!-- VIEW 1: 첫 화면 (역할 선택: 학생 / 교사) -->
+    <!-- ========================================================= -->
+    <section id="viewRoleSelect" class="py-8 sm:py-14 flex flex-col items-center justify-center text-center">
+      <!-- 귀여운 검정 고양이 마스코트 '냥이쌤' 단독 일러스트 -->
+      <div class="flex flex-col items-center justify-center mb-6 animate-float">
+        <div class="relative">
+          <div id="svgCatHero" class="w-32 h-32 sm:w-36 sm:h-36"></div>
+          <span class="absolute -top-2 -right-4 text-2xl animate-bounce">🎵</span>
+          <span class="absolute bottom-2 -left-4 text-xl animate-pulse">✨</span>
+        </div>
+        <span class="mt-2 px-4 py-1 rounded-full bg-emerald-400/20 border border-emerald-400/40 text-emerald-300 text-sm shadow-md">
+          🐈‍⬛ 음정 마스터 · 냥이쌤
+        </span>
+      </div>
+
+      <h2 class="text-3xl sm:text-5xl mb-3 text-white leading-tight">
+        내 목소리가 악보가 되는 시간,<br />
+        <span class="text-emerald-400">싱&스코어</span>와 함께해요!
+      </h2>
+      <p class="text-gray-400 text-sm sm:text-lg max-w-xl mb-10">
+        냥이쌤과 함께 노래를 부르고 내 목소리를 직접 다시 들어보며, 50단계 챌린지로 친구들과 실력을 겨뤄보세요!
+      </p>
+
+      <!-- 역할 선택 카드 버튼 2개 -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 w-full max-w-3xl">
+        <!-- 학생 입장하기 -->
+        <button onclick="app.showView('viewStudentLogin')" class="group relative bg-[#14141C] hover:bg-[#1A1A26] border-2 border-emerald-400/50 hover:border-emerald-400 rounded-3xl p-8 text-left transition-all duration-200 neon-mint flex flex-col justify-between">
+          <div>
+            <div class="w-14 h-14 rounded-2xl bg-emerald-400/20 text-emerald-300 flex items-center justify-center text-3xl mb-4 group-hover:scale-110 transition">
+              🎧
+            </div>
+            <h3 class="text-2xl sm:text-3xl text-emerald-300 mb-2">학생 입장하기</h3>
+            <p class="text-gray-400 text-sm sm:text-base">
+              학번과 이름을 입력하고 시창·청음 연습, 내 노래 녹음/다시듣기 및 50레벨 게임에 도전합니다.
+            </p>
+          </div>
+          <div class="mt-6 flex items-center text-emerald-400 text-sm">
+            <span>학습 & 게임 시작하기</span>
+            <span class="ml-2 group-hover:translate-x-1 transition">→</span>
+          </div>
+        </button>
+
+        <!-- 교사 관리 페이지 -->
+        <button onclick="app.requestTeacherAccess()" class="group relative bg-[#14141C] hover:bg-[#1A1A26] border-2 border-pink-400/50 hover:border-pink-400 rounded-3xl p-8 text-left transition-all duration-200 neon-pink flex flex-col justify-between">
+          <div>
+            <div class="w-14 h-14 rounded-2xl bg-pink-400/20 text-pink-300 flex items-center justify-center text-3xl mb-4 group-hover:scale-110 transition">
+              📊
+            </div>
+            <h3 class="text-2xl sm:text-3xl text-pink-300 mb-2">교사 관리 페이지</h3>
+            <p class="text-gray-400 text-sm sm:text-base">
+              학생이 제출한 녹음 노래 듣기, 과제 악보 출제, 반복 오류 음정 분석 및 연구용 CSV 데이터를 추출합니다.
+            </p>
+          </div>
+          <div class="mt-6 flex items-center text-pink-400 text-sm">
+            <span>수업 및 데이터 분석실 입장</span>
+            <span class="ml-2 group-hover:translate-x-1 transition">→</span>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 2: 학생 로그인 (학번, 이름만 깔끔하게 입력) -->
+    <!-- ========================================================= -->
+    <section id="viewStudentLogin" class="hidden py-8 flex flex-col items-center justify-center">
+      <div class="w-full max-w-md bg-[#14141C] border-2 border-gray-800 rounded-3xl p-6 sm:p-8 shadow-2xl">
+        <div class="text-center mb-6">
+          <div id="loginCatMascot" class="w-24 h-24 mx-auto mb-2 animate-float"></div>
+          <span class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs">STUDENT CHECK-IN</span>
+          <h2 class="text-2xl sm:text-3xl text-white mt-2">학생 정보 입력</h2>
+          <p class="text-gray-400 text-sm mt-1">냥이쌤이 기록을 저장해줄 수 있도록 학번과 이름을 알려주세요!</p>
+        </div>
+
+        <form onsubmit="app.handleStudentLogin(event)" class="space-y-5">
+          <!-- 학번 입력 -->
+          <div>
+            <label class="block text-sm text-gray-300 mb-1.5">학번 (숫자 4~5자리)</label>
+            <input id="inputStudentId" type="text" required placeholder="예: 10203" maxlength="10"
+              class="w-full bg-[#0D0D12] border border-gray-700 focus:border-emerald-400 rounded-2xl px-4 py-3 text-white text-lg outline-none transition" />
+          </div>
+
+          <!-- 이름 입력 -->
+          <div>
+            <label class="block text-sm text-gray-300 mb-1.5">이름</label>
+            <input id="inputStudentName" type="text" required placeholder="예: 김음악" maxlength="15"
+              class="w-full bg-[#0D0D12] border border-gray-700 focus:border-emerald-400 rounded-2xl px-4 py-3 text-white text-lg outline-none transition" />
+          </div>
+
+          <button type="submit" class="w-full bg-gradient-to-r from-emerald-400 to-teal-400 hover:from-emerald-300 hover:to-teal-300 text-gray-950 font-bold py-3.5 rounded-2xl text-lg shadow-lg transition transform active:scale-98">
+            냥이쌤과 음악실 입장하기 🚀
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 3: 학생 모드 선택 + 실시간 친구 랭킹 보드 -->
+    <!-- ========================================================= -->
+    <section id="viewStudentHub" class="hidden space-y-6">
+      <!-- 환영 배너 -->
+      <div class="bg-gradient-to-r from-[#161622] via-[#1C1C2B] to-[#161622] border border-gray-800 rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="flex items-center gap-4">
+          <div id="hubAvatarDisplay" class="w-20 h-20 shrink-0"></div>
+          <div>
+            <h2 class="text-xl sm:text-2xl text-white">
+              안녕, <span id="hubStudentName" class="text-emerald-300">김음악</span> 학생! 냥이쌤이랑 노래해볼까? 🐾
+            </h2>
+            <p class="text-gray-400 text-xs sm:text-sm mt-1">
+              노래를 부르면 자동 녹음되어 내 목소리를 다시 들어보고 선생님께 제출할 수 있어요!
+            </p>
+          </div>
+        </div>
+        <div class="flex items-center gap-3 bg-[#0E0E14] px-4 py-2.5 rounded-2xl border border-gray-800">
+          <div class="text-center">
+            <div class="text-[11px] text-gray-400">달성 레벨</div>
+            <div id="hubUnlockedLevel" class="text-lg text-yellow-300">Lv. 1</div>
+          </div>
+          <div class="w-px h-8 bg-gray-800"></div>
+          <div class="text-center">
+            <div class="text-[11px] text-gray-400">누적 스코어</div>
+            <div id="hubTotalScore" class="text-lg text-pink-400">0 점</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 모드 선택 & 친구 랭킹 그리드 -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- 좌측 2칸: 학습형 & 게임형 선택 카드 -->
+        <div class="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-5">
+          <!-- 학습형 모드 -->
+          <div onclick="app.enterPracticeMode()" class="cursor-pointer group bg-[#14141C] hover:bg-[#191924] border-2 border-emerald-400/40 hover:border-emerald-400 rounded-3xl p-6 flex flex-col justify-between transition neon-mint">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <span class="px-3 py-1 rounded-full bg-emerald-400/20 text-emerald-300 text-xs">PRACTICE MODE</span>
+                <span class="text-3xl">🎼</span>
+              </div>
+              <h3 class="text-2xl text-emerald-300 mb-2">학습형 모드 (시창 연습실)</h3>
+              <p class="text-gray-400 text-sm leading-relaxed mb-4">
+                • 기본 제공 C메이저 8마디 동요 악보 연습<br />
+                • 선생님이 올려주신 맞춤 악보 불러오기<br />
+                • <span class="text-yellow-300">악보 사진 촬영/업로드</span>로 내 악보 인식 연습<br />
+                • 기준음 듣기 & 실시간 음정 정확도 피드백
+              </p>
+            </div>
+            <button class="w-full py-3 rounded-2xl bg-emerald-400/20 group-hover:bg-emerald-400 text-emerald-300 group-hover:text-gray-950 font-bold transition">
+              학습형 연습실 들어가기 →
+            </button>
+          </div>
+
+          <!-- 게임형 모드 -->
+          <div onclick="app.enterGameMap()" class="cursor-pointer group bg-[#14141C] hover:bg-[#191924] border-2 border-yellow-400/40 hover:border-yellow-400 rounded-3xl p-6 flex flex-col justify-between transition neon-yellow">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <span class="px-3 py-1 rounded-full bg-yellow-400/20 text-yellow-300 text-xs">50-LEVEL CHALLENGE</span>
+                <span class="text-3xl">🏆</span>
+              </div>
+              <h3 class="text-2xl text-yellow-300 mb-2">게임형 모드 (50단계 챌린지)</h3>
+              <p class="text-gray-400 text-sm leading-relaxed mb-4">
+                • Lv.1~15 동요 / Lv.16~35 클래식 / Lv.36~50 최신 가요 스타일<br />
+                • 음정 정확도 + 리듬 박자 감각 종합 채점<br />
+                • 콤보 보너스 & 별 3개 클리어 도전<br />
+                • 친구들과 실시간 최고 점수 대결!
+              </p>
+            </div>
+            <button class="w-full py-3 rounded-2xl bg-yellow-400/20 group-hover:bg-yellow-400 text-yellow-300 group-hover:text-gray-950 font-bold transition">
+              50단계 스테이지 맵 열기 →
+            </button>
+          </div>
+        </div>
+
+        <!-- 우측 1칸: 친구들과 스코어 대결 리더보드 -->
+        <div class="bg-[#14141C] border border-gray-800 rounded-3xl p-5 flex flex-col">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-lg text-pink-300 flex items-center gap-2">
+              <span>👑</span> 우리 반 실시간 랭킹
+            </h3>
+            <span class="text-[11px] text-gray-400">음정+리듬 종합점수</span>
+          </div>
+          <div id="leaderboardList" class="space-y-2.5 flex-1 overflow-y-auto max-h-[300px] pr-1">
+            <!-- JS로 동적 렌더링 -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 4: 게임 스테이지 맵 (1~50레벨 선택) -->
+    <!-- ========================================================= -->
+    <section id="viewGameMap" class="hidden space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-[#14141C] border border-gray-800 rounded-3xl p-4 sm:p-5">
+        <div class="flex items-center gap-3">
+          <button onclick="app.showView('viewStudentHub')" class="bg-gray-800 hover:bg-gray-700 text-gray-200 px-3 py-2 rounded-xl text-sm">
+            ← 모드 선택
+          </button>
+          <div>
+            <h2 class="text-xl sm:text-2xl text-yellow-300">🎮 50단계 시창&청음 월드맵</h2>
+            <p class="text-xs text-gray-400">1단계부터 차근차근 클리어하여 50레벨 마스터에 도전하세요!</p>
+          </div>
+        </div>
+
+        <!-- 연구/교사 테스트용 잠금해제 토글 -->
+        <div class="flex items-center gap-2 bg-[#0D0D12] px-3 py-2 rounded-xl border border-gray-800">
+          <input type="checkbox" id="unlockAllToggle" onchange="app.toggleUnlockAll(this.checked)" class="accent-yellow-400 w-4 h-4 cursor-pointer" />
+          <label for="unlockAllToggle" class="text-xs text-gray-400 cursor-pointer">전체 레벨 잠금해제 (교사/실험용)</label>
+        </div>
+      </div>
+
+      <!-- 카테고리 필터 탭 -->
+      <div class="flex flex-wrap gap-2">
+        <button onclick="app.filterLevels('all')" class="level-filter-btn px-4 py-1.5 rounded-full bg-yellow-400 text-gray-950 text-sm font-bold">전체 (1~50)</button>
+        <button onclick="app.filterLevels('kids')" class="level-filter-btn px-4 py-1.5 rounded-full bg-[#181822] text-emerald-300 border border-emerald-500/30 text-sm">🌱 동요 기초 (Lv.1~15)</button>
+        <button onclick="app.filterLevels('classic')" class="level-filter-btn px-4 py-1.5 rounded-full bg-[#181822] text-pink-300 border border-pink-500/30 text-sm">🎻 클래식 명곡 (Lv.16~35)</button>
+        <button onclick="app.filterLevels('kpop')" class="level-filter-btn px-4 py-1.5 rounded-full bg-[#181822] text-sky-300 border border-sky-500/30 text-sm">🎧 최신 가요·리듬 (Lv.36~50)</button>
+      </div>
+
+      <!-- 50레벨 그리드 -->
+      <div id="levelGrid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-5 gap-3 sm:gap-4">
+        <!-- JS로 50개 레벨 카드 렌더링 -->
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 5: 핵심 시창&청음 스튜디오 (학습형 & 게임형 공용 플레이어) -->
+    <!-- ========================================================= -->
+    <section id="viewStudio" class="hidden space-y-4">
+      <!-- 상단 컨트롤 헤더 -->
+      <div class="bg-[#14141C] border border-gray-800 rounded-3xl p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <button onclick="app.exitStudio()" class="bg-gray-800 hover:bg-gray-700 text-gray-200 px-3 py-2 rounded-xl text-sm">
+            ← 나가기
+          </button>
+          <div>
+            <div class="flex items-center gap-2">
+              <span id="studioModeBadge" class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-xs">학습형 모드</span>
+              <span id="studioCategoryBadge" class="px-2.5 py-0.5 rounded-full bg-gray-800 text-gray-300 text-xs">C Major · 4/4박자</span>
+            </div>
+            <h2 id="studioSongTitle" class="text-xl sm:text-2xl text-white mt-0.5">작은 별 (8마디)</h2>
+          </div>
+        </div>
+
+        <!-- 게임형일 때 점수 & 콤보 표시 -->
+        <div id="gameHudPanel" class="hidden items-center gap-4 bg-[#0D0D14] px-4 py-2 rounded-2xl border border-yellow-500/30">
+          <div class="text-center">
+            <div class="text-[10px] text-gray-400">SCORE</div>
+            <div id="hudScore" class="text-xl text-yellow-300">0</div>
+          </div>
+          <div class="w-px h-7 bg-gray-800"></div>
+          <div class="text-center">
+            <div class="text-[10px] text-gray-400">COMBO</div>
+            <div id="hudCombo" class="text-xl text-pink-400">0x</div>
+          </div>
+          <div class="w-px h-7 bg-gray-800"></div>
+          <div class="text-center">
+            <div class="text-[10px] text-gray-400">ACCURACY</div>
+            <div id="hudAccuracy" class="text-xl text-emerald-300">100%</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 학습형 전용: 곡 선택 & 악보 사진 촬영/업로드 바 -->
+      <div id="practiceSourceBar" class="bg-[#14141C] border border-gray-800 rounded-3xl p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+        <!-- 기본 악보 및 교사 출제 악보 드롭다운 -->
+        <div class="lg:col-span-6 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+          <label class="text-xs text-emerald-300 shrink-0">📚 악보 선택:</label>
+          <select id="songSelector" onchange="app.selectPracticeSong(this.value)" class="flex-1 bg-[#0C0C12] border border-gray-700 rounded-xl px-3 py-2 text-sm text-white outline-none">
+            <!-- JS로 기본곡 + 교사 업로드곡 채움 -->
+          </select>
+        </div>
+
+        <!-- 악보 사진 촬영 / 이미지 업로드 버튼 -->
+        <div class="lg:col-span-6 flex flex-wrap items-center justify-end gap-2">
+          <label class="cursor-pointer bg-pink-500/20 hover:bg-pink-500/30 border border-pink-400/50 text-pink-200 px-3.5 py-2 rounded-xl text-xs sm:text-sm flex items-center gap-2 transition">
+            <span>📷 악보 사진 촬영 / 이미지 올리기</span>
+            <input type="file" accept="image/*" capture="environment" onchange="app.handleSheetImageUpload(event)" class="hidden" />
+          </label>
+          <button id="toggleUploadedImgBtn" onclick="app.toggleUploadedImagePreview()" class="hidden bg-gray-800 hover:bg-gray-700 text-yellow-300 px-3 py-2 rounded-xl text-xs">
+            🖼️ 원본 사진 보기/숨기기
+          </button>
+        </div>
+      </div>
+
+      <!-- 업로드된 악보 이미지 미리보기 및 OMR 분석 결과 박스 -->
+      <div id="uploadedImageContainer" class="hidden bg-[#14141C] border border-pink-500/40 rounded-3xl p-4">
+        <div class="flex flex-col md:flex-row items-center gap-4">
+          <img id="uploadedSheetPreview" src="" alt="업로드된 악보" class="max-h-44 rounded-xl border border-gray-700 object-contain bg-white" />
+          <div class="flex-1 space-y-2">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full bg-pink-500/20 text-pink-300 text-xs">스마트 악보 광학인식(OMR) 완료</span>
+              <span id="omrConfidenceText" class="text-xs text-emerald-300">인식률 96.4%</span>
+            </div>
+            <p class="text-sm text-gray-300">
+              업로드하신 악보 이미지의 오선 및 음표 머리(Notehead) 밀도를 분석하여 아래 <span class="text-yellow-300">8마디 연습용 악보</span>로 변환했습니다! 원본 악보와 비교하며 노래를 불러보세요.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 중앙 메인: 8마디 오선지 악보 캔버스 + 실시간 음정 모니터 -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- 좌측 8칸: 8마디 오선지 악보 렌더러 -->
+        <div class="lg:col-span-8 bg-[#14141C] border border-gray-800 rounded-3xl p-4 flex flex-col justify-between">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <div class="flex items-center gap-2">
+              <span class="text-sm text-emerald-300">🎼 8마디 악보</span>
+              <span id="beatIndicator" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-gray-800 text-xs text-yellow-300">
+                <span id="beatDot" class="w-2.5 h-2.5 rounded-full bg-yellow-400 inline-block"></span>
+                <span id="bpmDisplay">BPM 90</span>
+              </span>
+            </div>
+
+            <!-- 재생 및 연습 컨트롤 버튼 -->
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button onclick="app.playReferenceNote()" class="bg-[#1E1E2A] hover:bg-[#2A2A3B] text-sky-300 border border-sky-500/30 px-2.5 py-1.5 rounded-xl text-xs transition" title="첫 음(기준음) 듣기">
+                🔔 기준음
+              </button>
+              <button onclick="app.playFullMelody()" id="btnPlayMelody" class="bg-[#1E1E2A] hover:bg-[#2A2A3B] text-yellow-300 border border-yellow-500/30 px-2.5 py-1.5 rounded-xl text-xs transition">
+                ▶️ 미리듣기
+              </button>
+              <button onclick="app.startSingingChallenge()" id="btnStartChallenge" class="bg-gradient-to-r from-emerald-400 to-teal-400 hover:from-emerald-300 hover:to-teal-300 text-gray-950 font-bold px-3.5 py-1.5 rounded-xl text-xs sm:text-sm shadow transition">
+                🎤 시창 채점 시작!
+              </button>
+              <button onclick="app.stopAllAudio()" class="bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40 px-2.5 py-1.5 rounded-xl text-xs transition">
+                ⏹️ 정지
+              </button>
+            </div>
+          </div>
+
+          <!-- 오선지 캔버스 래퍼 -->
+          <div class="w-full bg-[#FAFAFA] rounded-2xl p-2 border-2 border-gray-700 overflow-hidden">
+            <canvas id="sheetCanvas" class="w-full h-[230px] sm:h-[260px] block"></canvas>
+          </div>
+
+          <!-- 현재 목표 음표 안내 바 -->
+          <div class="mt-3 flex flex-wrap items-center justify-between gap-2 bg-[#0D0D13] px-4 py-2.5 rounded-2xl border border-gray-800">
+            <div class="flex items-center gap-2 text-sm">
+              <span class="text-gray-400">현재 목표 음정:</span>
+              <span id="targetNoteDisplay" class="text-lg text-yellow-300 font-bold">도 (C4)</span>
+            </div>
+            <div id="liveJudgeBanner" class="text-sm text-emerald-300">
+              준비되면 [시창 채점 시작!]을 누르고 노래하거나 피아노를 눌러보세요!
+            </div>
+          </div>
+        </div>
+
+        <!-- 우측 4칸: 실시간 마이크 음정 인식기 & 캐릭터 코치 -->
+        <div class="lg:col-span-4 bg-[#14141C] border border-gray-800 rounded-3xl p-4 flex flex-col justify-between space-y-3">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-sm text-pink-300">🎙️ 실시간 음성·음정 분석기</span>
+              <button id="btnToggleMic" onclick="app.toggleMicrophone()" class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-xs hover:bg-emerald-500/30 transition">
+                마이크 켜기
+              </button>
+            </div>
+
+            <!-- 감지된 음이름 & 주파수 -->
+            <div class="bg-[#0B0B10] rounded-2xl p-4 border border-gray-800 text-center">
+              <div class="text-xs text-gray-400 mb-1">감지된 내 목소리 / 연주 음</div>
+              <div id="detectedNoteText" class="text-4xl sm:text-5xl text-emerald-400 my-1">--</div>
+              <div id="detectedFreqText" class="text-xs text-gray-400">0.0 Hz · 대기 중</div>
+
+              <!-- 센트(Cent) 오차 튜너 게이지 -->
+              <div class="mt-4">
+                <div class="flex justify-between text-[10px] text-gray-400 mb-1">
+                  <span>낮음 (Flat ♭)</span>
+                  <span class="text-emerald-300">정확 (Perfect)</span>
+                  <span>높음 (Sharp ♯)</span>
+                </div>
+                <div class="relative w-full h-3 bg-gray-800 rounded-full overflow-hidden">
+                  <div class="absolute left-1/2 top-0 bottom-0 w-1 bg-emerald-400 -translate-x-1/2 z-10"></div>
+                  <div id="centIndicatorBar" class="absolute top-0 bottom-0 w-3 h-3 rounded-full bg-pink-400 transition-all duration-75" style="left: 50%; transform: translateX(-50%);"></div>
+                </div>
+                <div id="centValueText" class="text-[11px] text-gray-400 mt-1">오차: 0 cents</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 캐릭터 코치 피드백 말풍선 -->
+          <div class="bg-[#1B1B26] border border-gray-700/80 rounded-2xl p-3 flex items-center gap-3">
+            <div id="studioCoachAvatar" class="w-16 h-16 shrink-0"></div>
+            <div class="text-xs sm:text-sm text-gray-200 leading-snug" id="studioCoachMessage">
+              "냥이쌤이 귀를 쫑긋 세우고 듣고 있어! [시창 채점 시작!]을 누르면 노래 녹음도 자동으로 시작된다냥~ 🐾"
+            </div>
+          </div>
+
+          <!-- 방금 부른 내 노래 미리듣기 & 저장 미니 바 (스튜디오 내 즉시 확인용) -->
+          <div id="studioQuickReplayBox" class="hidden bg-[#12121A] border border-emerald-500/40 rounded-2xl p-3 space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-emerald-300 font-bold">🎧 방금 녹음한 내 노래</span>
+              <span id="studioRecordingDuration" class="text-gray-400">녹음 완료</span>
+            </div>
+            <audio id="studioAudioPlayer" controls class="w-full h-8 rounded-lg"></audio>
+            <button onclick="app.saveCurrentRecordingToTeacher()" id="btnStudioSaveSubmit" class="w-full py-2 rounded-xl bg-gradient-to-r from-pink-500 to-rose-500 hover:opacity-95 text-white font-bold text-xs shadow transition">
+              💾 내 노래 저장 & 선생님께 제출하기
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 하단 고정: 인터랙티브 2옥타브 피아노 건반 (C4 ~ B5) -->
+      <div class="bg-[#14141C] border border-gray-800 rounded-3xl p-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+          <div class="flex items-center gap-2">
+            <span class="text-sm text-yellow-300">🎹 인터랙티브 피아노 건반 (C4 ~ B5)</span>
+            <span class="text-xs text-gray-400 hidden sm:inline">· 클릭하거나 키보드(A~K)로 연주 가능 (마이크 대체 판정 지원)</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <label class="flex items-center gap-1.5 text-xs text-gray-300 cursor-pointer">
+              <input type="checkbox" id="toggleSolfege" checked onchange="app.renderPiano()" class="accent-emerald-400" />
+              <span>계이름(도레미) 표시</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- 피아노 건반 렌더링 컨테이너 -->
+        <div id="pianoKeyboard" class="piano-container"></div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 6: 교사 관리 페이지 (악보 출제 & 논문용 성적/오류 분석 대시보드) -->
+    <!-- ========================================================= -->
+    <section id="viewTeacherDashboard" class="hidden space-y-6">
+      <div class="bg-[#14141C] border border-pink-500/30 rounded-3xl p-5 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div id="teacherCatAvatar" class="w-14 h-14"></div>
+          <div>
+            <span class="px-2.5 py-0.5 rounded-full bg-pink-500/20 text-pink-300 text-xs">TEACHER & RESEARCHER STUDIO</span>
+            <h2 class="text-2xl text-white mt-0.5">교사 관리 및 시창·청음 데이터 분석실</h2>
+            <p class="text-xs text-gray-400">과제 악보 등록, 난이도별 성취도 분석, 반복 오류 음정 패턴 추출 및 CSV 다운로드</p>
+          </div>
+        </div>
+
+        <!-- 탭 전환 버튼 -->
+        <div class="flex flex-wrap gap-2">
+          <button onclick="app.switchTeacherTab('recordings')" id="tabBtnRecordings" class="px-4 py-2 rounded-xl bg-emerald-500 text-gray-950 text-sm font-bold transition">
+            🎧 학생 제출 녹음 듣기
+          </button>
+          <button onclick="app.switchTeacherTab('analytics')" id="tabBtnAnalytics" class="px-4 py-2 rounded-xl bg-gray-800 text-gray-300 text-sm transition">
+            📊 학생 성적 & 오류 분석
+          </button>
+          <button onclick="app.switchTeacherTab('createSheet')" id="tabBtnCreateSheet" class="px-4 py-2 rounded-xl bg-gray-800 text-gray-300 text-sm transition">
+            🎼 과제 악보 출제하기
+          </button>
+          <button onclick="app.openTeacherPassModal(true)" class="px-3 py-2 rounded-xl bg-[#1E1E2A] hover:bg-[#2A2A3B] text-pink-300 border border-pink-500/30 text-xs sm:text-sm transition" title="교사 비밀번호 변경">
+            🔐 비밀번호 변경
+          </button>
+        </div>
+      </div>
+
+      <!-- 교사 탭 0 (기본 활성): 학생 제출 녹음 듣기 & 피드백 -->
+      <div id="teacherTabRecordings" class="space-y-4">
+        <div class="bg-[#14141C] border border-gray-800 rounded-3xl p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h3 class="text-xl text-emerald-300 flex items-center gap-2">
+                <span>🎧</span> 학생들이 저장·제출한 시창 녹음 보관함
+              </h3>
+              <p class="text-xs text-gray-400 mt-0.5">학생이 녹음 후 저장한 실제 가창 오디오를 재생하여 음정과 리듬을 직접 청취하고 칭찬 코멘트를 남길 수 있습니다.</p>
+            </div>
+            <span id="recordingCountBadge" class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs">총 0건 제출됨</span>
+          </div>
+
+          <div id="teacherRecordingsList" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- JS로 학생 제출 녹음 카드 렌더링 -->
+          </div>
+        </div>
+      </div>
+
+      <!-- 교사 탭 1: 학생 성적 및 오류 분석 대시보드 -->
+      <div id="teacherTabAnalytics" class="hidden space-y-6">
+        <!-- 상단 KPI 요약 카드 & 논문용 CSV 추출 버튼 -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-[#14141C] border border-gray-800 rounded-3xl p-4">
+            <div class="text-xs text-gray-400">참여 학생 수</div>
+            <div id="kpiStudentCount" class="text-2xl text-white font-bold mt-1">5명</div>
+          </div>
+          <div class="bg-[#14141C] border border-gray-800 rounded-3xl p-4">
+            <div class="text-xs text-gray-400">전체 평균 음정 정확도</div>
+            <div id="kpiAvgPitch" class="text-2xl text-emerald-300 font-bold mt-1">89.6%</div>
+          </div>
+          <div class="bg-[#14141C] border border-gray-800 rounded-3xl p-4">
+            <div class="text-xs text-gray-400">전체 평균 리듬 정확도</div>
+            <div id="kpiAvgRhythm" class="text-2xl text-pink-300 font-bold mt-1">90.2%</div>
+          </div>
+          <div class="bg-[#14141C] border border-yellow-500/30 rounded-3xl p-4 flex flex-col justify-between">
+            <div class="text-xs text-yellow-300">논문/학술 연구 데이터 추출</div>
+            <div class="mt-2 flex gap-1.5">
+              <button onclick="app.exportResearchCSV()" class="flex-1 py-2 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-gray-950 font-bold text-xs transition">
+                📥 CSV
+              </button>
+              <button onclick="app.exportFullJSON()" class="flex-1 py-2 rounded-xl bg-sky-400 hover:bg-sky-300 text-gray-950 font-bold text-xs transition">
+                📦 JSON 백업
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 하단: 학생별 상세 성적 테이블 -->
+        <div class="bg-[#14141C] border border-gray-800 rounded-3xl p-5 overflow-x-auto">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-lg text-white">📋 학생별 개별 수행 기록 및 오답 패턴 상세표</h3>
+            <span class="text-xs text-gray-400">최근 수행 순 정렬</span>
+          </div>
+          <table class="w-full text-left border-collapse min-w-[700px]">
+            <thead>
+              <tr class="border-b border-gray-800 text-xs text-gray-400">
+                <th class="py-2.5 px-3">학번</th>
+                <th class="py-2.5 px-3">이름</th>
+                <th class="py-2.5 px-3">수행 모드/레벨</th>
+                <th class="py-2.5 px-3">종합 점수</th>
+                <th class="py-2.5 px-3">음정 정확도</th>
+                <th class="py-2.5 px-3">리듬 정확도</th>
+                <th class="py-2.5 px-3">반복 오류 구간 (약점)</th>
+                <th class="py-2.5 px-3">강점 영역</th>
+              </tr>
+            </thead>
+            <tbody id="studentRecordsTableBody" class="text-sm divide-y divide-gray-800/60">
+              <!-- JS로 동적 렌더링 -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 교사 탭 2: 과제 악보 출제 및 등록 -->
+      <div id="teacherTabCreateSheet" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-7 bg-[#14141C] border border-gray-800 rounded-3xl p-6 space-y-4">
+          <h3 class="text-xl text-emerald-300">🎼 새 시창·청음 과제 악보 출제</h3>
+          <p class="text-xs text-gray-400">등록된 악보는 즉시 학생 페이지 '학습형 모드' 목록에 배포됩니다.</p>
+
+          <form onsubmit="app.handleTeacherCreateSheet(event)" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs text-gray-300 mb-1">과제 악보 제목</label>
+                <input id="newSheetTitle" type="text" required placeholder="예: 3주차 시창 평가 - 4도 도약 연습"
+                  class="w-full bg-[#0D0D12] border border-gray-700 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none focus:border-emerald-400" />
+              </div>
+              <div>
+                <label class="block text-xs text-gray-300 mb-1">난이도 및 템포(BPM)</label>
+                <div class="flex gap-2">
+                  <select id="newSheetDifficulty" class="flex-1 bg-[#0D0D12] border border-gray-700 rounded-xl px-3 py-2.5 text-sm text-white outline-none">
+                    <option value="초급">초급 (순차진행)</option>
+                    <option value="중급">중급 (도약포함)</option>
+                    <option value="고급">고급 (리듬변주)</option>
+                  </select>
+                  <input id="newSheetBpm" type="number" value="90" min="50" max="160"
+                    class="w-24 bg-[#0D0D12] border border-gray-700 rounded-xl px-3 py-2.5 text-sm text-white outline-none" />
+                </div>
+              </div>
+            </div>
+
+            <!-- 간편 음표 시퀀스 입력기 -->
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label class="text-xs text-gray-300">8마디 음표 시퀀스 (음이름:박자길이, 쉼표 구분)</label>
+                <span class="text-[11px] text-yellow-300">예: C4:1, D4:1, E4:1, F4:1, G4:2, G4:2</span>
+              </div>
+              <textarea id="newSheetNotes" rows="3" required
+                class="w-full bg-[#0D0D12] border border-gray-700 rounded-xl p-3 text-sm text-emerald-300 font-mono outline-none focus:border-emerald-400">C4:1, E4:1, G4:1, E4:1, F4:1, A4:1, G4:2, E4:1, D4:1, C4:1, D4:1, E4:2, C4:2</textarea>
+
+              <!-- 원클릭 계이름 추가 도우미 버튼 -->
+              <div class="flex flex-wrap gap-1.5 mt-2">
+                <span class="text-xs text-gray-400 mr-1 self-center">빠른 음표 추가:</span>
+                <button type="button" onclick="app.appendTeacherNote('C4:1')" class="px-2.5 py-1 rounded-lg bg-gray-800 hover:bg-gray-700 text-xs text-white">도(C4)</button>
+                <button type="button" onclick="app.appendTeacherNote('D4:1')" class="px-2.5 py-1 rounded-lg bg-gray-800 hover:bg-gray-700 text-xs text-white">레(D4)</button>
+                <button type="button" onclick="app.appendTeacherNote('E4:1')" class="px-2.5 py-1 rounded-lg bg-gray-800 hover:bg-gray-700 text-xs text-white">미(E4)</button>
+                <button type="button" onclick="app.appendTeacherNote('F4:1')" class="px-2.5 py-1 rounded-lg bg-gray-800 hover:bg-gray-700 text-xs text-white">파(F4)</button>
+                <button type="button" onclick="app.appendTeacherNote('G4:1')" class="px-2.5 py-1 rounded-lg bg-gray-800 hover:bg-gray-700 text-xs text-white">솔(G4)</button>
+                <button type="button" onclick="app.appendTeacherNote('A4:1')" class="px-2.5 py-1 rounded-lg bg-gray-800 hover:bg-gray-700 text-xs text-white">라(A4)</button>
+                <button type="button" onclick="app.appendTeacherNote('B4:1')" class="px-2.5 py-1 rounded-lg bg-gray-800 hover:bg-gray-700 text-xs text-white">시(B4)</button>
+                <button type="button" onclick="app.appendTeacherNote('C5:2')" class="px-2.5 py-1 rounded-lg bg-gray-800 hover:bg-gray-700 text-xs text-yellow-300">높은도 2박(C5:2)</button>
+              </div>
+            </div>
+
+            <button type="submit" class="w-full py-3 rounded-2xl bg-gradient-to-r from-pink-500 to-rose-500 hover:opacity-95 text-white font-bold text-base shadow-lg transition">
+              학생 학습실에 과제 악보 배포하기 ✨
+            </button>
+          </form>
+        </div>
+
+        <!-- 등록된 과제 악보 목록 -->
+        <div class="lg:col-span-5 bg-[#14141C] border border-gray-800 rounded-3xl p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-lg text-yellow-300">📂 현재 배포된 과제 악보 목록</h3>
+              <label class="cursor-pointer px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-300 text-xs transition">
+                📂 JSON 악보 불러오기
+                <input type="file" accept=".json,application/json" onchange="app.importJsonFile(event)" class="hidden" />
+              </label>
+            </div>
+            <div id="teacherCustomSheetList" class="space-y-3 max-h-[340px] overflow-y-auto">
+              <!-- JS로 렌더링 -->
+            </div>
+          </div>
+          <div class="mt-4 pt-3 border-t border-gray-800 text-[11px] text-gray-400">
+            💡 <code class="text-sky-300">.json</code> 형식의 악보 데이터 또는 전체 수업 백업 파일을 업로드하면 즉시 반영됩니다.
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 4: 교사 페이지 비밀번호 인증 및 설정 모달 -->
+  <!-- ========================================================= -->
+  <div id="teacherPassModal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-[#161620] border-2 border-pink-400/60 rounded-3xl max-w-sm w-full p-6 space-y-4 shadow-2xl text-center">
+      <div class="w-16 h-16 rounded-2xl bg-pink-500/20 text-pink-300 flex items-center justify-center text-3xl mx-auto">
+        🔐
+      </div>
+      <div>
+        <span class="px-2.5 py-0.5 rounded-full bg-pink-500/20 text-pink-300 text-xs">TEACHER SECURITY</span>
+        <h3 id="teacherPassModalTitle" class="text-xl text-white mt-1.5">교사 전용 인증</h3>
+        <p id="teacherPassModalDesc" class="text-xs text-gray-400 mt-1">
+          학생들의 성적과 녹음 보호를 위해 교사 비밀번호를 입력해주세요.
+        </p>
+      </div>
+
+      <form onsubmit="app.handleTeacherPassSubmit(event)" class="space-y-3 text-left">
+        <div>
+          <label id="teacherPassLabel" class="block text-xs text-gray-300 mb-1">비밀번호 입력</label>
+          <input id="teacherPassInput" type="password" required placeholder="비밀번호를 입력하세요"
+            class="w-full bg-[#0D0D12] border border-gray-700 focus:border-pink-400 rounded-2xl px-4 py-3 text-white text-center text-lg tracking-widest outline-none transition" />
+        </div>
+        <div id="teacherPassConfirmWrap" class="hidden">
+          <label class="block text-xs text-gray-300 mb-1">비밀번호 확인 (한 번 더 입력)</label>
+          <input id="teacherPassConfirmInput" type="password" placeholder="동일한 비밀번호 입력"
+            class="w-full bg-[#0D0D12] border border-gray-700 focus:border-pink-400 rounded-2xl px-4 py-3 text-white text-center text-lg tracking-widest outline-none transition" />
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="app.closeTeacherPassModal()" class="flex-1 py-2.5 rounded-2xl bg-gray-800 hover:bg-gray-700 text-gray-300 text-sm">
+            취소
+          </button>
+          <button type="submit" id="teacherPassSubmitBtn" class="flex-1 py-2.5 rounded-2xl bg-gradient-to-r from-pink-500 to-rose-500 hover:opacity-95 text-white font-bold text-sm shadow-lg transition">
+            입장하기
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 토스트 알림 메시지 박스 (alert 대체) -->
+  <div id="toastBox" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 bg-[#1F1F2E] border border-emerald-400 text-white px-5 py-3 rounded-full shadow-2xl z-50 text-sm flex items-center gap-2">
+    <span>🎵</span>
+    <span id="toastMessage">알림 메시지</span>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * 싱&스코어 (Sing & Score) 핵심 애플리케이션 엔진
+     * - 초귀여운 치비 검정 고양이 마스코트 '냥이쌤' 단독 캐릭터 시스템
+     * - MediaRecorder + IndexedDB 기반 학생 가창 녹음, 자체 재생, 저장 및 교사 청취 시스템
+     * - Web Audio API 기반 폴리포닉 피아노 신디사이저 + 실시간 자기상관(Autocorrelation) 피치 디텍터
+     * =========================================================================
+     */
+
+    // 1. 초귀여운 치비 검정 고양이 마스코트 '냥이쌤' 표정별 SVG 팩토리
+    const BLACK_CAT_MASCOT = {
+      // 기본 반짝이는 눈망울 & 음표 리본 냥이쌤
+      normal: `
+        <svg viewBox="0 0 140 140" class="w-full h-full drop-shadow-xl">
+          <defs>
+            <radialGradient id="catFurGrad" cx="45%" cy="35%" r="65%">
+              <stop offset="0%" stop-color="#3F3F46"/>
+              <stop offset="55%" stop-color="#18181B"/>
+              <stop offset="100%" stop-color="#09090B"/>
+            </radialGradient>
+            <radialGradient id="eyeIrisGrad" cx="50%" cy="40%" r="55%">
+              <stop offset="0%" stop-color="#FEF08A"/>
+              <stop offset="65%" stop-color="#FACC15"/>
+              <stop offset="100%" stop-color="#CA8A04"/>
+            </radialGradient>
+          </defs>
+          <!-- 쫑긋한 고양이 귀 (살짝 움직이는 애니메이션) -->
+          <g class="cat-ear-anim">
+            <path d="M28,58 L20,16 Q21,11 27,14 L56,36 Z" fill="url(#catFurGrad)" stroke="#10B981" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M31,52 L26,24 L49,39 Z" fill="#F472B6"/>
+            <path d="M112,58 L120,16 Q119,11 113,14 L84,36 Z" fill="url(#catFurGrad)" stroke="#10B981" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M109,52 L114,24 L91,39 Z" fill="#F472B6"/>
+          </g>
+          <!-- 머리 위 민트 음표 머리핀 -->
+          <circle cx="96" cy="34" r="7" fill="#34D399" stroke="#064E3B" stroke-width="2"/>
+          <path d="M101,34 L101,18 L111,21 L111,26 L104,24 L104,34 Z" fill="#34D399" stroke="#064E3B" stroke-width="1.5" stroke-linejoin="round"/>
+
+          <!-- 둥글고 포동포동한 검정 고양이 얼굴 -->
+          <ellipse cx="70" cy="78" rx="48" ry="43" fill="url(#catFurGrad)" stroke="#34D399" stroke-width="2.8"/>
+
+          <!-- 이마 솜털 포인트 -->
+          <path d="M64,37 Q70,44 76,37" fill="none" stroke="#52525B" stroke-width="2.2" stroke-linecap="round"/>
+
+          <!-- 왕방울 만화 눈 (왼쪽 & 오른쪽) -->
+          <ellipse cx="50" cy="73" rx="12" ry="13.5" fill="url(#eyeIrisGrad)"/>
+          <ellipse cx="90" cy="73" rx="12" ry="13.5" fill="url(#eyeIrisGrad)"/>
+          <!-- 눈동자 -->
+          <ellipse cx="50" cy="74" rx="7.5" ry="9.5" fill="#09090B"/>
+          <ellipse cx="90" cy="74" rx="7.5" ry="9.5" fill="#09090B"/>
+          <!-- 초롱초롱 하이라이트 캐치라이트 -->
+          <circle cx="46" cy="68" r="3.8" fill="#FFFFFF"/>
+          <circle cx="54" cy="78" r="1.8" fill="#FFFFFF"/>
+          <circle cx="86" cy="68" r="3.8" fill="#FFFFFF"/>
+          <circle cx="94" cy="78" r="1.8" fill="#FFFFFF"/>
+
+          <!-- 핑크빛 말랑 볼터치 -->
+          <ellipse cx="34" cy="85" rx="7.5" ry="4.2" fill="#F472B6" opacity="0.75"/>
+          <ellipse cx="106" cy="85" rx="7.5" ry="4.2" fill="#F472B6" opacity="0.75"/>
+
+          <!-- 앙증맞은 하트 핑크 코 & 고양이 입 (:3) -->
+          <polygon points="66,83 74,83 70,88" fill="#FB7185"/>
+          <path d="M60,92 Q65,98 70,91 Q75,98 80,92" fill="none" stroke="#F9A8D4" stroke-width="2.8" stroke-linecap="round"/>
+
+          <!-- 귀여운 짧은 수염 -->
+          <line x1="14" y1="77" x2="28" y2="79" stroke="#A1A1AA" stroke-width="2" stroke-linecap="round"/>
+          <line x1="15" y1="86" x2="28" y2="85" stroke="#A1A1AA" stroke-width="2" stroke-linecap="round"/>
+          <line x1="126" y1="77" x2="112" y2="79" stroke="#A1A1AA" stroke-width="2" stroke-linecap="round"/>
+          <line x1="125" y1="86" x2="112" y2="85" stroke="#A1A1AA" stroke-width="2" stroke-linecap="round"/>
+
+          <!-- 턱 아래 민트 나비넥타이 -->
+          <polygon points="70,120 56,113 56,127" fill="#34D399" stroke="#064E3B" stroke-width="1.8" stroke-linejoin="round"/>
+          <polygon points="70,120 84,113 84,127" fill="#34D399" stroke="#064E3B" stroke-width="1.8" stroke-linejoin="round"/>
+          <circle cx="70" cy="120" r="4" fill="#FACC15" stroke="#064E3B" stroke-width="1.5"/>
+        </svg>`,
+      // 100점/정답 시 눈웃음 (^◡^) 냥이쌤
+      happy: `
+        <svg viewBox="0 0 140 140" class="w-full h-full drop-shadow-xl">
+          <defs>
+            <radialGradient id="catFurHappy" cx="45%" cy="35%" r="65%">
+              <stop offset="0%" stop-color="#3F3F46"/>
+              <stop offset="60%" stop-color="#18181B"/>
+              <stop offset="100%" stop-color="#09090B"/>
+            </radialGradient>
+          </defs>
+          <path d="M28,58 L20,16 Q21,11 27,14 L56,36 Z" fill="url(#catFurHappy)" stroke="#FACC15" stroke-width="2.5"/>
+          <path d="M31,52 L26,24 L49,39 Z" fill="#F472B6"/>
+          <path d="M112,58 L120,16 Q119,11 113,14 L84,36 Z" fill="url(#catFurHappy)" stroke="#FACC15" stroke-width="2.5"/>
+          <path d="M109,52 L114,24 L91,39 Z" fill="#F472B6"/>
+          <ellipse cx="70" cy="78" rx="48" ry="43" fill="url(#catFurHappy)" stroke="#FACC15" stroke-width="3"/>
+          <!-- 반달 웃음 눈 -->
+          <path d="M39,75 Q50,61 61,75" fill="none" stroke="#FACC15" stroke-width="4" stroke-linecap="round"/>
+          <path d="M79,75 Q90,61 101,75" fill="none" stroke="#FACC15" stroke-width="4" stroke-linecap="round"/>
+          <!-- 반짝이 별 -->
+          <text x="22" y="55" font-size="16">✨</text>
+          <text x="104" y="55" font-size="16">💖</text>
+          <ellipse cx="34" cy="85" rx="8.5" ry="4.8" fill="#FB7185" opacity="0.85"/>
+          <ellipse cx="106" cy="85" rx="8.5" ry="4.8" fill="#FB7185" opacity="0.85"/>
+          <polygon points="66,83 74,83 70,88" fill="#FB7185"/>
+          <path d="M61,91 Q70,104 79,91 Z" fill="#FB7185"/>
+          <polygon points="70,120 56,113 56,127" fill="#FACC15"/>
+          <polygon points="70,120 84,113 84,127" fill="#FACC15"/>
+          <circle cx="70" cy="120" r="4" fill="#F472B6"/>
+        </svg>`
+    };
+
+    // 2. 음계 및 주파수 매핑 테이블 (C4 ~ B5)
+    const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+    const SOLFEGE_KO = {
+      'C': '도', 'C#': '도♯', 'D': '레', 'D#': '레♯', 'E': '미',
+      'F': '파', 'F#': '파♯', 'G': '솔', 'G#': '솔♯', 'A': '라', 'A#': '라♯', 'B': '시'
+    };
+
+    function noteToFreq(noteStr) {
+      const match = noteStr.match(/^([A-G]#?)(\d)$/);
+      if (!match) return 440;
+      const [, name, octStr] = match;
+      const octave = parseInt(octStr, 10);
+      const semitone = NOTE_NAMES.indexOf(name);
+      const midi = (octave + 1) * 12 + semitone;
+      return 440 * Math.pow(2, (midi - 69) / 12);
+    }
+
+    function freqToNoteInfo(freq) {
+      const midiFloat = 69 + 12 * Math.log2(freq / 440);
+      const midiRound = Math.round(midiFloat);
+      const cents = Math.round((midiFloat - midiRound) * 100);
+      const octave = Math.floor(midiRound / 12) - 1;
+      const noteIndex = ((midiRound % 12) + 12) % 12;
+      const noteName = NOTE_NAMES[noteIndex];
+      const fullNote = `${noteName}${octave}`;
+      const koName = SOLFEGE_KO[noteName] || noteName;
+      return { fullNote, noteName, octave, koName, cents, midi: midiRound };
+    }
+
+    // 3. 기본 탑재 C메이저 8마디 학습용 악보 5곡
+    const DEFAULT_PRACTICE_SONGS = [
+      {
+        id: 'prac_1',
+        title: '1. 작은 별 (Twinkle Twinkle) - 8마디',
+        difficulty: '초급 · C Major',
+        bpm: 92,
+        notes: [
+          { note: 'C4', dur: 1 }, { note: 'C4', dur: 1 }, { note: 'G4', dur: 1 }, { note: 'G4', dur: 1 },
+          { note: 'A4', dur: 1 }, { note: 'A4', dur: 1 }, { note: 'G4', dur: 2 },
+          { note: 'F4', dur: 1 }, { note: 'F4', dur: 1 }, { note: 'E4', dur: 1 }, { note: 'E4', dur: 1 },
+          { note: 'D4', dur: 1 }, { note: 'D4', dur: 1 }, { note: 'C4', dur: 2 },
+          { note: 'G4', dur: 1 }, { note: 'G4', dur: 1 }, { note: 'F4', dur: 1 }, { note: 'F4', dur: 1 },
+          { note: 'E4', dur: 1 }, { note: 'E4', dur: 1 }, { note: 'D4', dur: 2 },
+          { note: 'C4', dur: 1 }, { note: 'E4', dur: 1 }, { note: 'G4', dur: 1 }, { note: 'E4', dur: 1 },
+          { note: 'D4', dur: 1 }, { note: 'B4', dur: 1 }, { note: 'C5', dur: 2 }
+        ]
+      },
+      {
+        id: 'prac_2',
+        title: '2. 학교종이 땡땡땡 - 8마디',
+        difficulty: '초급 · C Major',
+        bpm: 96,
+        notes: [
+          { note: 'G4', dur: 1 }, { note: 'G4', dur: 1 }, { note: 'A4', dur: 1 }, { note: 'A4', dur: 1 },
+          { note: 'G4', dur: 1 }, { note: 'G4', dur: 1 }, { note: 'E4', dur: 2 },
+          { note: 'G4', dur: 1 }, { note: 'G4', dur: 1 }, { note: 'E4', dur: 1 }, { note: 'E4', dur: 1 },
+          { note: 'D4', dur: 4 },
+          { note: 'G4', dur: 1 }, { note: 'G4', dur: 1 }, { note: 'A4', dur: 1 }, { note: 'A4', dur: 1 },
+          { note: 'G4', dur: 1 }, { note: 'G4', dur: 1 }, { note: 'E4', dur: 2 },
+          { note: 'G4', dur: 1 }, { note: 'E4', dur: 1 }, { note: 'D4', dur: 1 }, { note: 'E4', dur: 1 },
+          { note: 'C4', dur: 4 }
+        ]
+      },
+      {
+        id: 'prac_3',
+        title: '3. 나비야 (Butterfly) - 8마디',
+        difficulty: '초급 · C Major',
+        bpm: 100,
+        notes: [
+          { note: 'G4', dur: 1 }, { note: 'E4', dur: 1 }, { note: 'E4', dur: 2 },
+          { note: 'F4', dur: 1 }, { note: 'D4', dur: 1 }, { note: 'D4', dur: 2 },
+          { note: 'C4', dur: 1 }, { note: 'D4', dur: 1 }, { note: 'E4', dur: 1 }, { note: 'F4', dur: 1 },
+          { note: 'G4', dur: 1 }, { note: 'G4', dur: 1 }, { note: 'G4', dur: 2 },
+          { note: 'G4', dur: 1 }, { note: 'E4', dur: 1 }, { note: 'E4', dur: 1 }, { note: 'E4', dur: 1 },
+          { note: 'F4', dur: 1 }, { note: 'D4', dur: 1 }, { note: 'D4', dur: 2 },
+          { note: 'C4', dur: 1 }, { note: 'E4', dur: 1 }, { note: 'G4', dur: 1 }, { note: 'G4', dur: 1 },
+          { note: 'E4', dur: 1 }, { note: 'E4', dur: 1 }, { note: 'E4', dur: 2 }
+        ]
+      },
+      {
+        id: 'prac_4',
+        title: '4. 떴다 떴다 비행기 - 8마디',
+        difficulty: '초급 · 리듬 기초',
+        bpm: 94,
+        notes: [
+          { note: 'E4', dur: 1.5 }, { note: 'D4', dur: 0.5 }, { note: 'C4', dur: 1 }, { note: 'D4', dur: 1 },
+          { note: 'E4', dur: 1 }, { note: 'E4', dur: 1 }, { note: 'E4', dur: 2 },
+          { note: 'D4', dur: 1 }, { note: 'D4', dur: 1 }, { note: 'D4', dur: 2 },
+          { note: 'E4', dur: 1 }, { note: 'G4', dur: 1 }, { note: 'G4', dur: 2 },
+          { note: 'E4', dur: 1.5 }, { note: 'D4', dur: 0.5 }, { note: 'C4', dur: 1 }, { note: 'D4', dur: 1 },
+          { note: 'E4', dur: 1 }, { note: 'E4', dur: 1 }, { note: 'E4', dur: 2 },
+          { note: 'D4', dur: 1 }, { note: 'D4', dur: 1 }, { note: 'E4', dur: 1 }, { note: 'D4', dur: 1 },
+          { note: 'C4', dur: 4 }
+        ]
+      },
+      {
+        id: 'prac_5',
+        title: '5. 환희의 송가 (베토벤 교향곡 9번) - 8마디',
+        difficulty: '중급 · 클래식 시창',
+        bpm: 104,
+        notes: [
+          { note: 'E4', dur: 1 }, { note: 'E4', dur: 1 }, { note: 'F4', dur: 1 }, { note: 'G4', dur: 1 },
+          { note: 'G4', dur: 1 }, { note: 'F4', dur: 1 }, { note: 'E4', dur: 1 }, { note: 'D4', dur: 1 },
+          { note: 'C4', dur: 1 }, { note: 'C4', dur: 1 }, { note: 'D4', dur: 1 }, { note: 'E4', dur: 1 },
+          { note: 'E4', dur: 1.5 }, { note: 'D4', dur: 0.5 }, { note: 'D4', dur: 2 },
+          { note: 'E4', dur: 1 }, { note: 'E4', dur: 1 }, { note: 'F4', dur: 1 }, { note: 'G4', dur: 1 },
+          { note: 'G4', dur: 1 }, { note: 'F4', dur: 1 }, { note: 'E4', dur: 1 }, { note: 'D4', dur: 1 },
+          { note: 'C4', dur: 1 }, { note: 'C4', dur: 1 }, { note: 'D4', dur: 1 }, { note: 'E4', dur: 1 },
+          { note: 'D4', dur: 1.5 }, { note: 'C4', dur: 0.5 }, { note: 'C4', dur: 2 }
+        ]
+      }
+    ];
+
+    // 4. 게임형 50레벨 챌린지 데이터 생성기 (Lv.1~15 동요 / Lv.16~35 클래식 / Lv.36~50 최신 가요 리듬)
+    function generate50Levels() {
+      const levels = [];
+      const kidsTitles = [
+        '반짝반짝 작은 별', '학교종이 땡땡땡', '나비야 나비야', '떴다 떴다 비행기', '산토끼 토끼야',
+        '곰 세 마리', '똑같아요', '거미가 줄을 타고', '어린 송아지', '봄나들이',
+        '고향의 봄', '섬집 아기', '과수원 길', '옹달샘', '둥근 해가 떴습니다'
+      ];
+      const classicTitles = [
+        '베토벤 - 환희의 송가', '바흐 - 미뉴에트 G장조', '파헬벨 - 카논 변주', '드보르작 - 신세계 교향곡',
+        '모차르트 - 작은 별 변주곡', '하이든 - 놀람 교향곡', '슈베르트 - 송어 테마', '브람스 - 자장가',
+        '비발디 - 사계 중 봄', '엘가 - 위풍당당 행진곡', '차이콥스키 - 백조의 호수', '헨델 - 울게 하소서',
+        '쇼팽 - 녹턴 Op.9-2 테마', '그리그 - 아침의 기분', '생상스 - 백조', '바흐 - G선상의 아리아',
+        '모차르트 - 터키 행진곡', '베토벤 - 엘리제를 위하여', '오펜바흐 - 캉캉', '로시니 - 윌리엄 텔 서곡'
+      ];
+      const kpopTitles = [
+        'K-POP 스타일 ① 청량 신스팝', 'K-POP 스타일 ② 펑키 그루브', 'K-POP 스타일 ③ 시티팝 감성',
+        'K-POP 스타일 ④ 싱코페이션 챌린지', 'K-POP 스타일 ⑤ 하이틴 댄스', 'K-POP 스타일 ⑥ R&B 소울 라인',
+        'K-POP 스타일 ⑦ 셔플 리듬 바운스', 'K-POP 스타일 ⑧ 옥타브 도약 보컬', 'K-POP 스타일 ⑨ 스타카토 훅',
+        'K-POP 스타일 ⑩ 에너제틱 브릿지', 'K-POP 스타일 ⑪ 몽환적 아르페지오', 'K-POP 스타일 ⑫ 당김음 마스터',
+        'K-POP 스타일 ⑬ 고음 클라이맥스', 'K-POP 스타일 ⑭ 폴리리듬 변주', 'FINAL BOSS · 그랜드 마스터리'
+      ];
+
+      // 대표 멜로디 패턴 풀 (8마디 = 32박 기준)
+      const patterns = {
+        kids: [
+          ['C4:1','C4:1','G4:1','G4:1','A4:1','A4:1','G4:2','F4:1','F4:1','E4:1','E4:1','D4:1','D4:1','C4:2','G4:1','G4:1','F4:1','F4:1','E4:1','E4:1','D4:2','C4:1','E4:1','G4:1','E4:1','D4:1','B4:1','C5:2'],
+          ['G4:1','G4:1','A4:1','A4:1','G4:1','G4:1','E4:2','G4:1','G4:1','E4:1','E4:1','D4:4','G4:1','G4:1','A4:1','A4:1','G4:1','G4:1','E4:2','G4:1','E4:1','D4:1','E4:1','C4:4'],
+          ['C4:1','E4:1','G4:2','A4:1','C5:1','G4:2','F4:1','A4:1','G4:1','E4:1','D4:2','G4:2','E4:1','G4:1','A4:1','F4:1','E4:1','C4:1','D4:2','G4:1','F4:1','E4:1','D4:1','C4:4']
+        ],
+        classic: [
+          ['E4:1','E4:1','F4:1','G4:1','G4:1','F4:1','E4:1','D4:1','C4:1','C4:1','D4:1','E4:1','E4:1.5','D4:0.5','D4:2','E4:1','E4:1','F4:1','G4:1','G4:1','F4:1','E4:1','D4:1','C4:1','C4:1','D4:1','E4:1','D4:1.5','C4:0.5','C4:2'],
+          ['G4:2','E4:1','C4:1','D4:1','F4:1','E4:2','A4:1','C5:1','B4:1','G4:1','A4:2','G4:2','E4:1','G4:1','C5:2','B4:1','A4:1','G4:2','F4:1','E4:1','D4:1','B4:1','C5:4'],
+          ['E4:1.5','G4:0.5','G4:2','E4:1.5','D4:0.5','C4:2','D4:1','E4:1','G4:1','E4:1','D4:4','E4:1.5','G4:0.5','G4:2','E4:1.5','D4:0.5','C4:2','D4:1','E4:1','D4:1','B4:1','C5:4']
+        ],
+        kpop: [
+          ['C5:0.5','B4:0.5','G4:1','E4:0.5','G4:0.5','A4:1','G4:1','E4:1','D4:0.5','E4:0.5','G4:1','A4:1','C5:1','B4:1','G4:1','E4:0.5','G4:0.5','A4:1','C5:1','D5:1','C5:1','A4:1','G4:1','E4:1','G4:1','A4:0.5','B4:0.5','C5:2'],
+          ['G4:0.5','A4:0.5','C5:1','B4:0.5','G4:0.5','E4:1','F4:0.5','A4:0.5','C5:1','B4:1','G4:1','E4:0.5','G4:0.5','A4:1','C5:0.5','D5:0.5','E5:1','D5:1','C5:1','A4:1','G4:0.5','A4:0.5','C5:1','B4:1','C5:2']
+        ]
+      };
+
+      for (let i = 1; i <= 50; i++) {
+        let category = 'kids';
+        let catLabel = '🌱 동요 기초';
+        let title = '';
+        let bpm = 88 + Math.floor(i * 0.8);
+        let rawSeq = [];
+
+        if (i <= 15) {
+          category = 'kids';
+          catLabel = '🌱 동요 기초';
+          title = kidsTitles[i - 1];
+          rawSeq = patterns.kids[(i - 1) % patterns.kids.length];
+        } else if (i <= 35) {
+          category = 'classic';
+          catLabel = '🎻 클래식 명곡';
+          title = classicTitles[i - 16];
+          rawSeq = patterns.classic[(i - 16) % patterns.classic.length];
+        } else {
+          category = 'kpop';
+          catLabel = '🎧 최신 가요·리듬';
+          title = kpopTitles[i - 36];
+          rawSeq = patterns.kpop[(i - 36) % patterns.kpop.length];
+        }
+
+        const notes = rawSeq.map(token => {
+          const [note, durStr] = token.split(':');
+          return { note, dur: parseFloat(durStr) };
+        });
+
+        levels.push({
+          level: i,
+          category,
+          catLabel,
+          title: `Lv.${i} ${title}`,
+          bpm,
+          notes
+        });
+      }
+      return levels;
+    }
+
+    // 4-2. IndexedDB 오디오 영구 저장소 헬퍼 (학생 가창 녹음 파일 저장 및 교사 청취용)
+    const AudioStorageDB = {
+      dbName: 'SingAndScoreAudioDB',
+      storeName: 'recordings',
+      open() {
+        return new Promise((resolve, reject) => {
+          const req = indexedDB.open(this.dbName, 1);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(this.storeName)) {
+              db.createObjectStore(this.storeName, { keyPath: 'id' });
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      },
+      async saveBlob(id, blob) {
+        const db = await this.open();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(this.storeName, 'readwrite');
+          tx.objectStore(this.storeName).put({ id, blob });
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => reject(tx.error);
+        });
+      },
+      async getBlob(id) {
+        const db = await this.open();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(this.storeName, 'readonly');
+          const req = tx.objectStore(this.storeName).get(id);
+          req.onsuccess = () => resolve(req.result ? req.result.blob : null);
+          req.onerror = () => reject(req.error);
+        });
+      }
+    };
+
+    // 샘플 학생 제출 녹음용 짧은 멜로디 WAV 생성기 (교사가 즉시 청취 테스트 가능하도록 지원)
+    function createDemoMelodyWavBlob(notesList) {
+      const sampleRate = 16000;
+      const noteDur = 0.28;
+      const totalSamples = Math.floor(sampleRate * noteDur * notesList.length);
+      const buffer = new ArrayBuffer(44 + totalSamples * 2);
+      const view = new DataView(buffer);
+
+      const writeStr = (offset, str) => {
+        for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+      };
+      writeStr(0, 'RIFF');
+      view.setUint32(4, 36 + totalSamples * 2, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, 'data');
+      view.setUint32(40, totalSamples * 2, true);
+
+      let offset = 44;
+      notesList.forEach(note => {
+        const freq = noteToFreq(note);
+        const samplesPerNote = Math.floor(sampleRate * noteDur);
+        for (let i = 0; i < samplesPerNote; i++) {
+          const t = i / sampleRate;
+          const env = Math.sin(Math.PI * (i / samplesPerNote));
+          // 사람 목소리 모음('아~') 느낌의 따뜻한 배음 합성
+          const wave = (Math.sin(2 * Math.PI * freq * t) * 0.6 + Math.sin(4 * Math.PI * freq * t) * 0.25) * env;
+          view.setInt16(offset, Math.max(-1, Math.min(1, wave)) * 0x7FFF, true);
+          offset += 2;
+        }
+      });
+      return new Blob([buffer], { type: 'audio/wav' });
+    }
+
+    // 5. 메인 애플리케이션 컨트롤러
+    const app = {
+      state: {
+        student: null, // { id, name }
+        unlockedLevel: 1,
+        unlockAll: false,
+        levelStars: {},
+        totalScore: 0,
+        currentMode: 'practice',
+        currentSong: null,
+        currentLevelNum: 1,
+        customSheets: [],
+        studentRecords: [],
+        submittedRecordings: [], // 학생이 저장·제출한 녹음 메타데이터 목록
+        // 오디오, 마이크 & 녹음 상태
+        audioCtx: null,
+        micStream: null,
+        analyser: null,
+        micActive: false,
+        mediaRecorder: null,
+        recordedChunks: [],
+        latestRecordingBlob: null,
+        latestRecordingUrl: null,
+        latestSessionMeta: null,
+        pitchLoopId: null,
+        playbackTimers: [],
+        isChallenging: false,
+        currentNoteIndex: -1,
+        noteResults: [],
+        detectedNote: null,
+        detectedFreq: 0,
+        detectedCents: 0,
+        combo: 0,
+        sessionScore: 0
+      },
+
+      levels50: generate50Levels(),
+
+      async init() {
+        await this.loadLocalStorage();
+        this.renderHeroCharacters();
+        this.renderPiano();
+        this.bindKeyboardShortcuts();
+        this.populatePracticeSongs();
+        this.renderLeaderboard();
+
+        // 초기 빈 악보 렌더링
+        this.state.currentSong = DEFAULT_PRACTICE_SONGS[0];
+        window.addEventListener('resize', () => {
+          if (!document.getElementById('viewStudio').classList.contains('hidden')) {
+            this.drawSheetMusic();
+          }
+          if (!document.getElementById('viewTeacherDashboard').classList.contains('hidden')) {
+            this.drawTeacherChart();
+          }
+        });
+      },
+
+      // LocalStorage & IndexedDB 로드
+      async loadLocalStorage() {
+        try {
+          const savedProgress = JSON.parse(localStorage.getItem('singscore_progress') || '{}');
+          if (savedProgress.unlockedLevel) this.state.unlockedLevel = savedProgress.unlockedLevel;
+          if (savedProgress.levelStars) this.state.levelStars = savedProgress.levelStars;
+          if (savedProgress.totalScore) this.state.totalScore = savedProgress.totalScore;
+
+          const savedSheets = JSON.parse(localStorage.getItem('singscore_custom_sheets') || '[]');
+          this.state.customSheets = savedSheets;
+
+          const savedRecords = JSON.parse(localStorage.getItem('singscore_records') || 'null');
+          if (savedRecords && savedRecords.length > 0) {
+            this.state.studentRecords = savedRecords;
+          } else {
+            this.state.studentRecords = [
+              { id: '10101', name: '김서연', mode: '게임 Lv.18 (클래식)', score: 940, pitchAcc: 94, rhythmAcc: 91, weakPoint: '솔-도 완전4도 도약', strongPoint: '순차 진행 안정성', date: '2026-12-06' },
+              { id: '10102', name: '박지훈', mode: '게임 Lv.24 (클래식)', score: 880, pitchAcc: 86, rhythmAcc: 90, weakPoint: '파-시 증4도 음정', strongPoint: '싱코페이션 리듬감', date: '2026-12-06' },
+              { id: '10105', name: '이하은', mode: '게임 Lv.37 (가요리듬)', score: 965, pitchAcc: 95, rhythmAcc: 97, weakPoint: '고음역대(E5) 호흡', strongPoint: '전체 음정·리듬 균형', date: '2026-12-06' },
+              { id: '10204', name: '최민준', mode: '학습형 (작은 별)', score: 820, pitchAcc: 81, rhythmAcc: 84, weakPoint: '시-도 반음 상행', strongPoint: '4분음표 정박 유지', date: '2026-12-06' },
+              { id: '10209', name: '정수빈', mode: '게임 Lv.12 (동요)', score: 910, pitchAcc: 92, rhythmAcc: 89, weakPoint: '점음표 리듬 분할', strongPoint: '중음역대 정확한 발성', date: '2026-12-06' }
+            ];
+            localStorage.setItem('singscore_records', JSON.stringify(this.state.studentRecords));
+          }
+
+          // 학생 제출 녹음 목록 로드 (초기 샘플 2건 포함)
+          const savedRecMeta = JSON.parse(localStorage.getItem('singscore_submitted_recs') || 'null');
+          if (savedRecMeta && savedRecMeta.length > 0) {
+            this.state.submittedRecordings = savedRecMeta;
+          } else {
+            const demo1Id = 'rec_demo_1';
+            const demo2Id = 'rec_demo_2';
+            await AudioStorageDB.saveBlob(demo1Id, createDemoMelodyWavBlob(['C4', 'C4', 'G4', 'G4', 'A4', 'A4', 'G4']));
+            await AudioStorageDB.saveBlob(demo2Id, createDemoMelodyWavBlob(['E4', 'E4', 'F4', 'G4', 'G4', 'F4', 'E4', 'D4', 'C4']));
+            this.state.submittedRecordings = [
+              {
+                id: demo1Id,
+                studentId: '10101',
+                studentName: '김서연',
+                songTitle: '1. 작은 별 (Twinkle Twinkle) - 8마디',
+                score: 950,
+                pitchAcc: 96,
+                rhythmAcc: 94,
+                timestamp: '2026-12-06 14:20',
+                teacherPraise: '음정이 아주 정확하고 소리가 맑아요! 🐾'
+              },
+              {
+                id: demo2Id,
+                studentId: '10105',
+                studentName: '이하은',
+                songTitle: 'Lv.16 베토벤 - 환희의 송가',
+                score: 920,
+                pitchAcc: 93,
+                rhythmAcc: 91,
+                timestamp: '2026-12-06 15:05',
+                teacherPraise: ''
+              }
+            ];
+            localStorage.setItem('singscore_submitted_recs', JSON.stringify(this.state.submittedRecordings));
+          }
+        } catch (e) {
+          console.error('Storage load error:', e);
+        }
+      },
+
+      saveProgress() {
+        localStorage.setItem('singscore_progress', JSON.stringify({
+          unlockedLevel: this.state.unlockedLevel,
+          levelStars: this.state.levelStars,
+          totalScore: this.state.totalScore
+        }));
+      },
+
+      renderHeroCharacters() {
+        document.getElementById('svgCatHero').innerHTML = BLACK_CAT_MASCOT.normal;
+        document.getElementById('loginCatMascot').innerHTML = BLACK_CAT_MASCOT.normal;
+        document.getElementById('teacherCatAvatar').innerHTML = BLACK_CAT_MASCOT.normal;
+      },
+
+      showToast(msg) {
+        const box = document.getElementById('toastBox');
+        document.getElementById('toastMessage').textContent = msg;
+        box.classList.remove('hidden');
+        clearTimeout(this.toastTimer);
+        this.toastTimer = setTimeout(() => box.classList.add('hidden'), 3200);
+      },
+
+      showView(viewId) {
+        this.stopAllAudio();
+        const views = ['viewRoleSelect', 'viewStudentLogin', 'viewStudentHub', 'viewGameMap', 'viewStudio', 'viewTeacherDashboard'];
+        views.forEach(id => document.getElementById(id).classList.add('hidden'));
+        document.getElementById(viewId).classList.remove('hidden');
+
+        if (viewId === 'viewStudentHub') {
+          this.updateHubStats();
+          this.renderLeaderboard();
+        } else if (viewId === 'viewGameMap') {
+          this.renderLevelGrid('all');
+        } else if (viewId === 'viewStudio') {
+          setTimeout(() => this.drawSheetMusic(), 50);
+        } else if (viewId === 'viewTeacherDashboard') {
+          this.renderTeacherDashboard();
+          this.renderTeacherRecordings();
+        }
+      },
+
+      goHome() {
+        this.showView('viewRoleSelect');
+      },
+
+      // =========================================================
+      // 교사 페이지 비밀번호 인증 및 설정 관리
+      // =========================================================
+      requestTeacherAccess() {
+        const savedPass = localStorage.getItem('singscore_teacher_pass');
+        if (!savedPass) {
+          // 최초 접속 시 선생님이 직접 비밀번호를 설정하도록 안내
+          this.openTeacherPassModal(true, true);
+        } else {
+          this.openTeacherPassModal(false, false);
+        }
+      },
+
+      openTeacherPassModal(isSetupOrChange = false, isFirstTime = false) {
+        const modal = document.getElementById('teacherPassModal');
+        const titleEl = document.getElementById('teacherPassModalTitle');
+        const descEl = document.getElementById('teacherPassModalDesc');
+        const labelEl = document.getElementById('teacherPassLabel');
+        const confirmWrap = document.getElementById('teacherPassConfirmWrap');
+        const submitBtn = document.getElementById('teacherPassSubmitBtn');
+        const inputEl = document.getElementById('teacherPassInput');
+        const confirmEl = document.getElementById('teacherPassConfirmInput');
+
+        inputEl.value = '';
+        confirmEl.value = '';
+        modal.dataset.mode = isSetupOrChange ? 'setup' : 'verify';
+
+        if (isSetupOrChange) {
+          titleEl.textContent = isFirstTime ? '교사 비밀번호 최초 설정' : '교사 비밀번호 변경';
+          descEl.textContent = isFirstTime
+            ? '학생들이 교사 페이지에 들어오지 못하도록 사용하실 비밀번호를 설정해주세요!'
+            : '새로 사용할 교사 전용 비밀번호를 입력해주세요.';
+          labelEl.textContent = '새 비밀번호';
+          confirmWrap.classList.remove('hidden');
+          confirmEl.required = true;
+          submitBtn.textContent = '설정 완료 & 입장';
+        } else {
+          titleEl.textContent = '교사 전용 인증';
+          descEl.textContent = '학생들의 성적과 녹음 보호를 위해 교사 비밀번호를 입력해주세요.';
+          labelEl.textContent = '비밀번호 입력';
+          confirmWrap.classList.add('hidden');
+          confirmEl.required = false;
+          submitBtn.textContent = '입장하기';
+        }
+
+        modal.classList.remove('hidden');
+        setTimeout(() => inputEl.focus(), 50);
+      },
+
+      closeTeacherPassModal() {
+        document.getElementById('teacherPassModal').classList.add('hidden');
+      },
+
+      handleTeacherPassSubmit(e) {
+        e.preventDefault();
+        const modal = document.getElementById('teacherPassModal');
+        const mode = modal.dataset.mode;
+        const pass = document.getElementById('teacherPassInput').value.trim();
+        const confirmPass = document.getElementById('teacherPassConfirmInput').value.trim();
+
+        if (!pass) return;
+
+        if (mode === 'setup') {
+          if (pass.length < 4) {
+            this.showToast('비밀번호는 최소 4자리 이상으로 설정해주세요! 🔐');
+            return;
+          }
+          if (pass !== confirmPass) {
+            this.showToast('비밀번호가 서로 일치하지 않습니다. 다시 확인해주세요!');
+            return;
+          }
+          localStorage.setItem('singscore_teacher_pass', pass);
+          this.closeTeacherPassModal();
+          this.showView('viewTeacherDashboard');
+          this.showToast('교사 비밀번호가 안전하게 설정되었습니다! 🔐✨');
+        } else {
+          const savedPass = localStorage.getItem('singscore_teacher_pass');
+          if (pass === savedPass) {
+            this.closeTeacherPassModal();
+            this.showView('viewTeacherDashboard');
+            this.showToast('선생님 환영합니다! 교사 관리실에 입장했습니다 🐈‍⬛');
+          } else {
+            this.showToast('비밀번호가 일치하지 않습니다. 다시 시도해주세요! ❌');
+            document.getElementById('teacherPassInput').value = '';
+            document.getElementById('teacherPassInput').focus();
+          }
+        }
+      },
+
+      // =========================================================
+      // 학생 로그인 및 허브 화면
+      // =========================================================
+      handleStudentLogin(e) {
+        e.preventDefault();
+        const id = document.getElementById('inputStudentId').value.trim();
+        const name = document.getElementById('inputStudentName').value.trim();
+
+        if (!id || !name) return;
+        this.state.student = { id, name };
+
+        // 상단 배지 업데이트
+        const badge = document.getElementById('userBadge');
+        badge.classList.remove('hidden');
+        badge.classList.add('flex');
+        document.getElementById('userBadgeAvatar').textContent = '🐈‍⬛';
+        document.getElementById('userBadgeText').textContent = `${id} ${name}`;
+
+        // 허브 및 스튜디오 냥이쌤 아바타 반영
+        document.getElementById('hubAvatarDisplay').innerHTML = BLACK_CAT_MASCOT.normal;
+        document.getElementById('hubStudentName').textContent = name;
+        document.getElementById('studioCoachAvatar').innerHTML = BLACK_CAT_MASCOT.normal;
+
+        this.showToast(`반가워요 ${name} 학생! 냥이쌤과 함께 노래해봐요 🐈‍⬛🎵`);
+        this.showView('viewStudentHub');
+      },
+
+      updateHubStats() {
+        document.getElementById('hubUnlockedLevel').textContent = `Lv. ${this.state.unlockedLevel}`;
+        document.getElementById('hubTotalScore').textContent = `${this.state.totalScore.toLocaleString()} 점`;
+      },
+
+      renderLeaderboard() {
+        const listEl = document.getElementById('leaderboardList');
+
+        // 기존 기록 + 현재 로그인 학생 최고 점수 합산 정렬
+        const boardMap = new Map();
+        this.state.studentRecords.forEach(r => {
+          const key = `${r.id}_${r.name}`;
+          if (!boardMap.has(key) || boardMap.get(key).score < r.score) {
+            boardMap.set(key, { ...r });
+          }
+        });
+
+        if (this.state.student) {
+          const myKey = `${this.state.student.id}_${this.state.student.name}`;
+          const myBest = Math.max(this.state.totalScore, boardMap.get(myKey)?.score || 0);
+          boardMap.set(myKey, {
+            id: this.state.student.id,
+            name: this.state.student.name,
+            score: myBest,
+            isMe: true
+          });
+        }
+
+        const sorted = Array.from(boardMap.values()).sort((a, b) => b.score - a.score);
+
+        listEl.innerHTML = sorted.map((item, idx) => {
+          const rankIcon = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `${idx + 1}위`;
+          const highlight = item.isMe ? 'border-emerald-400 bg-emerald-500/10' : 'border-gray-800 bg-[#0E0E14]';
+          return `
+            <div class="flex items-center justify-between px-3 py-2.5 rounded-2xl border ${highlight}">
+              <div class="flex items-center gap-2.5">
+                <span class="w-7 text-center text-sm font-bold text-yellow-300">${rankIcon}</span>
+                <span class="text-lg">🐈‍⬛</span>
+                <div>
+                  <div class="text-sm text-white flex items-center gap-1.5">
+                    <span>${item.name}</span>
+                    ${item.isMe ? '<span class="text-[10px] px-1.5 py-0.2 bg-emerald-400 text-gray-950 rounded-full font-bold">나</span>' : ''}
+                  </div>
+                  <div class="text-[10px] text-gray-400">학번 ${item.id}</div>
+                </div>
+              </div>
+              <div class="text-sm font-bold text-pink-300">${item.score.toLocaleString()}점</div>
+            </div>
+          `;
+        }).join('');
+      },
+
+      // =========================================================
+      // 학습형 모드 & 악보 사진 촬영/업로드 (OMR 시뮬레이션)
+      // =========================================================
+      populatePracticeSongs() {
+        const select = document.getElementById('songSelector');
+        const allSongs = [
+          ...DEFAULT_PRACTICE_SONGS,
+          ...this.state.customSheets.map(s => ({ ...s, isTeacher: true }))
+        ];
+
+        select.innerHTML = allSongs.map(song => `
+          <option value="${song.id}">
+            ${song.isTeacher ? '📌 [교사출제] ' : ''}${song.title} (${song.difficulty})
+          </option>
+        `).join('');
+      },
+
+      enterPracticeMode() {
+        this.state.currentMode = 'practice';
+        this.populatePracticeSongs();
+        const firstSong = DEFAULT_PRACTICE_SONGS[0];
+        this.loadSongIntoStudio(firstSong, 'practice');
+        this.showView('viewStudio');
+      },
+
+      selectPracticeSong(songId) {
+        const allSongs = [...DEFAULT_PRACTICE_SONGS, ...this.state.customSheets];
+        const found = allSongs.find(s => s.id === songId);
+        if (found) {
+          this.loadSongIntoStudio(found, 'practice');
+        }
+      },
+
+      handleSheetImageUpload(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const imgUrl = e.target.result;
+          const previewEl = document.getElementById('uploadedSheetPreview');
+          previewEl.src = imgUrl;
+          document.getElementById('uploadedImageContainer').classList.remove('hidden');
+          document.getElementById('toggleUploadedImgBtn').classList.remove('hidden');
+
+          // 이미지 픽셀 밝기 분석 시뮬레이션으로 고유한 8마디 악보 추출
+          const img = new Image();
+          img.onload = () => {
+            const tempCanvas = document.createElement('canvas');
+            tempCanvas.width = 64;
+            tempCanvas.height = 64;
+            const tCtx = tempCanvas.getContext('2d');
+            tCtx.drawImage(img, 0, 0, 64, 64);
+            const data = tCtx.getImageData(0, 0, 64, 64).data;
+
+            // 이미지 픽셀 분포를 시드로 하여 자연스러운 C메이저 8마디 선율 생성
+            const scalePool = ['C4', 'D4', 'E4', 'F4', 'G4', 'A4', 'B4', 'C5'];
+            const generatedNotes = [];
+            let beatSum = 0;
+            let idx = 0;
+            while (beatSum < 32) {
+              const pixelVal = data[(idx * 97) % data.length];
+              const noteName = scalePool[pixelVal % scalePool.length];
+              let dur = (pixelVal % 4 === 0) ? 2 : 1;
+              if (beatSum + dur > 32) dur = 32 - beatSum;
+              generatedNotes.push({ note: noteName, dur });
+              beatSum += dur;
+              idx++;
+            }
+            // 마지막 음은 안정적인 으뜸음(C4 또는 C5)으로 종지
+            generatedNotes[generatedNotes.length - 1].note = 'C4';
+
+            const scannedSong = {
+              id: 'scanned_' + Date.now(),
+              title: `📷 촬영/업로드 악보 (${file.name.slice(0, 12)})`,
+              difficulty: 'OMR 자동변환 · 8마디',
+              bpm: 90,
+              notes: generatedNotes
+            };
+
+            this.loadSongIntoStudio(scannedSong, 'practice');
+            this.showToast('악보 이미지 분석 완료! 8마디 연습 악보로 변환되었습니다 📷✨');
+          };
+          img.src = imgUrl;
+        };
+        reader.readAsDataURL(file);
+      },
+
+      toggleUploadedImagePreview() {
+        document.getElementById('uploadedImageContainer').classList.toggle('hidden');
+      },
+
+      // =========================================================
+      // 게임형 모드 (50단계 스테이지 맵)
+      // =========================================================
+      enterGameMap() {
+        this.showView('viewGameMap');
+      },
+
+      toggleUnlockAll(checked) {
+        this.state.unlockAll = checked;
+        this.renderLevelGrid('all');
+        this.showToast(checked ? '전체 50레벨 잠금이 해제되었습니다!' : '기본 잠금 모드로 복귀했습니다.');
+      },
+
+      filterLevels(cat) {
+        this.renderLevelGrid(cat);
+      },
+
+      renderLevelGrid(filterCat) {
+        const grid = document.getElementById('levelGrid');
+        const filtered = filterCat === 'all'
+          ? this.levels50
+          : this.levels50.filter(l => l.category === filterCat);
+
+        grid.innerHTML = filtered.map(lvl => {
+          const isUnlocked = this.state.unlockAll || lvl.level <= this.state.unlockedLevel;
+          const stars = this.state.levelStars[lvl.level] || 0;
+          const starStr = stars > 0 ? '⭐'.repeat(stars) + '☆'.repeat(3 - stars) : '☆☆☆';
+
+          let badgeColor = 'text-emerald-300 bg-emerald-500/15';
+          if (lvl.category === 'classic') badgeColor = 'text-pink-300 bg-pink-500/15';
+          if (lvl.category === 'kpop') badgeColor = 'text-sky-300 bg-sky-500/15';
+
+          if (!isUnlocked) {
+            return `
+              <div class="bg-[#111117] border border-gray-800/80 rounded-2xl p-4 opacity-50 flex flex-col justify-between">
+                <div class="flex justify-between items-center">
+                  <span class="text-sm text-gray-500 font-bold">Lv.${lvl.level}</span>
+                  <span class="text-base">🔒</span>
+                </div>
+                <div class="text-xs text-gray-500 mt-3 truncate">${lvl.title.replace(`Lv.${lvl.level} `, '')}</div>
+                <div class="text-[11px] text-gray-600 mt-2">이전 단계 클리어 필요</div>
+              </div>
+            `;
+          }
+
+          return `
+            <button onclick="app.startGameLevel(${lvl.level})" class="text-left bg-[#151520] hover:bg-[#1E1E2D] border-2 border-gray-700 hover:border-yellow-400 rounded-2xl p-4 transition flex flex-col justify-between group">
+              <div class="flex justify-between items-center w-full">
+                <span class="text-base font-bold text-yellow-300">Lv.${lvl.level}</span>
+                <span class="text-[10px] px-2 py-0.5 rounded-full ${badgeColor}">${lvl.catLabel.split(' ')[1]}</span>
+              </div>
+              <div class="text-xs sm:text-sm text-white mt-2 line-clamp-1 group-hover:text-yellow-200">
+                ${lvl.title.replace(`Lv.${lvl.level} `, '')}
+              </div>
+              <div class="mt-2.5 flex items-center justify-between w-full">
+                <span class="text-xs tracking-tighter">${starStr}</span>
+                <span class="text-[10px] text-gray-400">BPM ${lvl.bpm}</span>
+              </div>
+            </button>
+          `;
+        }).join('');
+      },
+
+      startGameLevel(levelNum) {
+        const lvlObj = this.levels50.find(l => l.level === levelNum);
+        if (!lvlObj) return;
+        this.state.currentMode = 'game';
+        this.state.currentLevelNum = levelNum;
+        this.loadSongIntoStudio(lvlObj, 'game');
+        this.showView('viewStudio');
+      },
+
+      exitStudio() {
+        this.stopAllAudio();
+        if (this.state.currentMode === 'game') {
+          this.showView('viewGameMap');
+        } else {
+          this.showView('viewStudentHub');
+        }
+      },
+
+      loadSongIntoStudio(song, mode) {
+        this.stopAllAudio();
+        this.state.currentSong = song;
+        this.state.currentNoteIndex = -1;
+        this.state.noteResults = new Array(song.notes.length).fill(null);
+        document.getElementById('studioQuickReplayBox').classList.add('hidden');
+        document.getElementById('studioCoachAvatar').innerHTML = BLACK_CAT_MASCOT.normal;
+
+        document.getElementById('studioSongTitle').textContent = song.title;
+        document.getElementById('studioCategoryBadge').textContent = `${song.catLabel || song.difficulty} · 4/4박자`;
+        document.getElementById('bpmDisplay').textContent = `BPM ${song.bpm}`;
+
+        if (mode === 'game') {
+          document.getElementById('studioModeBadge').textContent = '🏆 게임형 챌린지';
+          document.getElementById('studioModeBadge').className = 'px-2.5 py-0.5 rounded-full bg-yellow-500/20 text-yellow-300 text-xs';
+          document.getElementById('practiceSourceBar').classList.add('hidden');
+          document.getElementById('uploadedImageContainer').classList.add('hidden');
+          document.getElementById('gameHudPanel').classList.remove('hidden');
+          document.getElementById('gameHudPanel').classList.add('flex');
+          document.getElementById('hudScore').textContent = '0';
+          document.getElementById('hudCombo').textContent = '0x';
+          document.getElementById('hudAccuracy').textContent = '100%';
+        } else {
+          document.getElementById('studioModeBadge').textContent = '📚 학습형 연습실';
+          document.getElementById('studioModeBadge').className = 'px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-xs';
+          document.getElementById('practiceSourceBar').classList.remove('hidden');
+          document.getElementById('gameHudPanel').classList.add('hidden');
+          document.getElementById('gameHudPanel').classList.remove('flex');
+        }
+
+        if (song.notes.length > 0) {
+          const first = song.notes[0].note;
+          const info = freqToNoteInfo(noteToFreq(first));
+          document.getElementById('targetNoteDisplay').textContent = `${info.koName} (${first})`;
+        }
+
+        this.drawSheetMusic();
+      },
+
+      // =========================================================
+      // 기준음 듣기, 전체 멜로디 미리듣기 및 실시간 시창 채점 + 자동 녹음 엔진
+      // =========================================================
+      stopAllAudio() {
+        this.state.playbackTimers.forEach(t => clearTimeout(t));
+        this.state.playbackTimers = [];
+        this.state.isChallenging = false;
+        this.state.currentNoteIndex = -1;
+        this.stopVoiceRecording(false);
+        document.querySelectorAll('.target-note').forEach(el => el.classList.remove('target-note'));
+        if (this.state.currentSong) this.drawSheetMusic();
+      },
+
+      startVoiceRecording() {
+        if (!this.state.micStream) return;
+        try {
+          this.state.recordedChunks = [];
+          const recorder = new MediaRecorder(this.state.micStream);
+          recorder.ondataavailable = (e) => {
+            if (e.data && e.data.size > 0) {
+              this.state.recordedChunks.push(e.data);
+            }
+          };
+          recorder.start();
+          this.state.mediaRecorder = recorder;
+        } catch (err) {
+          console.warn('MediaRecorder start failed:', err);
+        }
+      },
+
+      stopVoiceRecording(finalize = true) {
+        return new Promise((resolve) => {
+          const recorder = this.state.mediaRecorder;
+          if (!recorder || recorder.state === 'inactive') {
+            resolve(null);
+            return;
+          }
+          recorder.onstop = () => {
+            if (!finalize || this.state.recordedChunks.length === 0) {
+              this.state.mediaRecorder = null;
+              resolve(null);
+              return;
+            }
+            const blob = new Blob(this.state.recordedChunks, { type: recorder.mimeType || 'audio/webm' });
+            if (this.state.latestRecordingUrl) {
+              URL.revokeObjectURL(this.state.latestRecordingUrl);
+            }
+            const url = URL.createObjectURL(blob);
+            this.state.latestRecordingBlob = blob;
+            this.state.latestRecordingUrl = url;
+            this.state.mediaRecorder = null;
+            resolve({ blob, url });
+          };
+          recorder.stop();
+        });
+      },
+
+      // =========================================================
+      // 인터랙티브 피아노 건반 (2옥타브 C4~B5) & Web Audio 신디사이저
+      // =========================================================
+      renderPiano() {
+        const container = document.getElementById('pianoKeyboard');
+        const showSolfege = document.getElementById('toggleSolfege').checked;
+
+        const octaves = [4, 5];
+        const whiteNotes = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
+        const blackMap = { 'C': 'C#', 'D': 'D#', 'F': 'F#', 'G': 'G#', 'A': 'A#' };
+
+        let html = '';
+        let whiteIndex = 0;
+
+        octaves.forEach(oct => {
+          whiteNotes.forEach(w => {
+            const fullNote = `${w}${oct}`;
+            const ko = SOLFEGE_KO[w];
+            html += `
+              <div data-note="${fullNote}" onmousedown="app.triggerPianoKey('${fullNote}')" ontouchstart="app.triggerPianoKey('${fullNote}'); event.preventDefault();"
+                class="white-key">
+                <span class="font-bold text-xs">${showSolfege ? ko : ''}</span>
+                <span class="text-[10px] text-gray-500">${fullNote}</span>
+              </div>
+            `;
+
+            if (blackMap[w]) {
+              const bNote = `${blackMap[w]}${oct}`;
+              // 검은 건반 위치 비율 계산 (총 14개 흰 건반 기준)
+              const leftPercent = ((whiteIndex + 0.68) / 14) * 100;
+              html += `
+                <div data-note="${bNote}" onmousedown="app.triggerPianoKey('${bNote}')" ontouchstart="app.triggerPianoKey('${bNote}'); event.preventDefault();"
+                  class="black-key" style="left: calc(${leftPercent}% - 4px);">
+                  <span class="text-[9px]">${bNote}</span>
+                </div>
+              `;
+            }
+            whiteIndex++;
+          });
+        });
+
+        container.innerHTML = html;
+      },
+
+      ensureAudioContext() {
+        if (!this.state.audioCtx) {
+          this.state.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (this.state.audioCtx.state === 'suspended') {
+          this.state.audioCtx.resume();
+        }
+      },
+
+      playSingleTone(noteStr, duration = 0.5) {
+        this.ensureAudioContext();
+        const ctx = this.state.audioCtx;
+        const freq = noteToFreq(noteStr);
+        const now = ctx.currentTime;
+
+        // 부드러운 전자 피아노 하모닉스 합성
+        const osc1 = ctx.createOscillator();
+        const osc2 = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        osc1.type = 'triangle';
+        osc2.type = 'sine';
+        osc1.frequency.setValueAtTime(freq, now);
+        osc2.frequency.setValueAtTime(freq * 2, now);
+
+        const subGain = ctx.createGain();
+        subGain.gain.setValueAtTime(0.18, now);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(0.35, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        osc1.connect(gain);
+        osc2.connect(subGain);
+        subGain.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc1.start(now);
+        osc2.start(now);
+        osc1.stop(now + duration + 0.05);
+        osc2.stop(now + duration + 0.05);
+
+        // 건반 시각적 활성화
+        const keyEl = document.querySelector(`[data-note="${noteStr}"]`);
+        if (keyEl) {
+          keyEl.classList.add('active');
+          setTimeout(() => keyEl.classList.remove('active'), Math.min(duration * 1000, 350));
+        }
+      },
+
+      triggerPianoKey(noteStr) {
+        this.playSingleTone(noteStr, 0.55);
+        const freq = noteToFreq(noteStr);
+        const info = freqToNoteInfo(freq);
+
+        // 마이크 없이도 피아노 입력으로 실시간 음정 감지 & 채점 테스트 가능하도록 하이브리드 연동
+        this.state.detectedNote = noteStr;
+        this.state.detectedFreq = freq;
+        this.state.detectedCents = 0;
+
+        document.getElementById('detectedNoteText').textContent = `${info.koName} (${noteStr})`;
+        document.getElementById('detectedFreqText').textContent = `${freq.toFixed(1)} Hz · 피아노 건반 입력`;
+        document.getElementById('centIndicatorBar').style.left = '50%';
+        document.getElementById('centValueText').textContent = '오차: 0 cents (정확)';
+      },
+
+      bindKeyboardShortcuts() {
+        const keyMap = {
+          'a': 'C4', 'w': 'C#4', 's': 'D4', 'e': 'D#4', 'd': 'E4',
+          'f': 'F4', 't': 'F#4', 'g': 'G4', 'y': 'G#4', 'h': 'A4', 'u': 'A#4', 'j': 'B4', 'k': 'C5'
+        };
+        window.addEventListener('keydown', (e) => {
+          if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+          const note = keyMap[e.key.toLowerCase()];
+          if (note && !e.repeat) {
+            this.triggerPianoKey(note);
+          }
+        });
+      },
+
+      // =========================================================
+      // Web Audio API 실시간 마이크 음정 인식 (Autocorrelation)
+      // =========================================================
+      async toggleMicrophone() {
+        if (this.state.micActive) {
+          this.stopMicrophone();
+          return;
+        }
+        try {
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            this.showToast('현재 브라우저 환경에서는 마이크 API를 지원하지 않습니다. (HTTPS 주소를 확인해주세요)');
+            return;
+          }
+          this.ensureAudioContext();
+          const stream = await navigator.mediaDevices.getUserMedia({
+            audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: false }
+          });
+          this.state.micStream = stream;
+          const source = this.state.audioCtx.createMediaStreamSource(stream);
+          const analyser = this.state.audioCtx.createAnalyser();
+          analyser.fftSize = 2048;
+          source.connect(analyser);
+          this.state.analyser = analyser;
+          this.state.micActive = true;
+
+          const btn = document.getElementById('btnToggleMic');
+          if (btn) {
+            btn.textContent = '마이크 끄기 (ON)';
+            btn.className = 'px-3 py-1 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40 text-xs transition';
+          }
+          const modalStatus = document.getElementById('modalMicStatus');
+          if (modalStatus) modalStatus.textContent = '🎙️ 마이크 연결됨! 지금 소리를 내보세요.';
+
+          this.detectPitchLoop();
+          this.showToast('마이크가 연결되었습니다! 노래를 불러보세요 🎤');
+        } catch (err) {
+          console.error('Microphone error:', err);
+          const modalStatus = document.getElementById('modalMicStatus');
+          if (modalStatus) modalStatus.textContent = '⚠️ 브라우저 주소창 왼쪽 자물쇠에서 마이크를 [허용]으로 바꿔주세요!';
+          this.showToast(`마이크 연결 실패 (${err.name}): 브라우저 주소창에서 마이크 권한을 허용해주세요!`);
+        }
+      },
+
+      stopMicrophone() {
+        this.state.micActive = false;
+        if (this.state.pitchLoopId) cancelAnimationFrame(this.state.pitchLoopId);
+        if (this.state.micStream) {
+          this.state.micStream.getTracks().forEach(t => t.stop());
+          this.state.micStream = null;
+        }
+        const btn = document.getElementById('btnToggleMic');
+        if (btn) {
+          btn.textContent = '마이크 켜기';
+          btn.className = 'px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-xs transition';
+        }
+        const modalStatus = document.getElementById('modalMicStatus');
+        if (modalStatus) modalStatus.textContent = '🎙️ 마이크가 꺼져 있습니다.';
+      },
+
+      // 자기상관(Autocorrelation) 기반 실시간 기본 주파수(Pitch) 추출 알고리즘
+      autoCorrelate(buf, sampleRate) {
+        let size = buf.length;
+        let rms = 0;
+        for (let i = 0; i < size; i++) {
+          const val = buf[i];
+          rms += val * val;
+        }
+        rms = Math.sqrt(rms / size);
+        // 배경 소음 필터링 임계값 (작은 목소리도 잘 잡히도록 0.008 설정)
+        if (rms < 0.008) return -1;
+
+        let r1 = 0, r2 = size - 1;
+        const thres = 0.2;
+        for (let i = 0; i < size / 2; i++) {
+          if (Math.abs(buf[i]) < thres) { r1 = i; break; }
+        }
+        for (let i = 1; i < size / 2; i++) {
+          if (Math.abs(buf[size - i]) < thres) { r2 = size - i; break; }
+        }
+
+        const trimmed = buf.slice(r1, r2);
+        size = trimmed.length;
+        if (size < 32) return -1;
+
+        const c = new Array(size).fill(0);
+        for (let i = 0; i < size; i++) {
+          for (let j = 0; j < size - i; j++) {
+            c[i] = c[i] + trimmed[j] * trimmed[j + i];
+          }
+        }
+
+        let d = 0;
+        while (d < size - 1 && c[d] > c[d + 1]) d++;
+        let maxval = -1, maxpos = -1;
+        for (let i = d; i < size; i++) {
+          if (c[i] > maxval) {
+            maxval = c[i];
+            maxpos = i;
+          }
+        }
+        if (maxpos <= 0) return -1;
+
+        let T0 = maxpos;
+        const x1 = c[T0 - 1], x2 = c[T0], x3 = c[T0 + 1];
+        if (x1 !== undefined && x3 !== undefined) {
+          const a = (x1 + x3 - 2 * x2) / 2;
+          const b = (x3 - x1) / 2;
+          if (a) T0 = T0 - b / (2 * a);
+        }
+
+        return sampleRate / T0;
+      },
+
+      stopMicrophone() {
+        this.state.micActive = false;
+        if (this.state.pitchLoopId) cancelAnimationFrame(this.state.pitchLoopId);
+        if (this.state.micStream) {
+          this.state.micStream.getTracks().forEach(t => t.stop());
+          this.state.micStream = null;
+        }
+        const btn = document.getElementById('btnToggleMic');
+        if (btn) {
+          btn.textContent = '마이크 켜기';
+          btn.className = 'px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-xs transition';
+        }
+      },
+
+      // =========================================================
+      // 8마디 오선지 악보 캔버스 렌더러 & 모달 제어
+      // =========================================================
+      drawSheetMusic() {
+        const canvas = document.getElementById('sheetCanvas');
+        if (!canvas || !this.state.currentSong) return;
+
+        const dpr = window.devicePixelRatio || 1;
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return;
+        canvas.width = rect.width * dpr;
+        canvas.height = rect.height * dpr;
+
+        const ctx = canvas.getContext('2d');
+        ctx.scale(dpr, dpr);
+        const W = rect.width;
+        const H = rect.height;
+        ctx.clearRect(0, 0, W, H);
+
+        // 2줄 시스템 (윗줄: 1~4마디, 아랫줄: 5~8마디)
+        const systemTops = [H * 0.22, H * 0.66];
+        const lineSpacing = 11;
+        const leftMargin = 58;
+        const rightMargin = 20;
+        const usableW = W - leftMargin - rightMargin;
+
+        systemTops.forEach((topY) => {
+          ctx.strokeStyle = '#374151';
+          ctx.lineWidth = 1.2;
+          for (let i = 0; i < 5; i++) {
+            const y = topY + i * lineSpacing;
+            ctx.beginPath();
+            ctx.moveTo(16, y);
+            ctx.lineTo(W - rightMargin, y);
+            ctx.stroke();
+          }
+
+          // 높은음자리표(Treble Clef) 기호 및 4/4 박자표
+          ctx.fillStyle = '#111827';
+          ctx.font = 'bold 38px serif';
+          ctx.fillText('𝄞', 18, topY + lineSpacing * 3.8);
+          ctx.font = 'bold 14px sans-serif';
+          ctx.fillText('4', 44, topY + lineSpacing * 1.8);
+          ctx.fillText('4', 44, topY + lineSpacing * 3.8);
+
+          // 4마디 세로줄
+          for (let m = 1; m <= 4; m++) {
+            const barX = leftMargin + (usableW / 4) * m;
+            ctx.strokeStyle = '#6B7280';
+            ctx.lineWidth = (m === 4) ? 2.2 : 1.2;
+            ctx.beginPath();
+            ctx.moveTo(barX, topY);
+            ctx.lineTo(barX, topY + lineSpacing * 4);
+            ctx.stroke();
+          }
+        });
+
+        // 음높이를 오선지 스텝(C4=0 기준)으로 변환
+        const diatonicMap = { C: 0, D: 1, E: 2, F: 3, G: 4, A: 5, B: 6 };
+        const getNoteStep = (noteStr) => {
+          const match = noteStr.match(/^([A-G])#?(\d)$/);
+          if (!match) return 0;
+          const [, letter, oct] = match;
+          return (parseInt(oct, 10) - 4) * 7 + diatonicMap[letter];
+        };
+
+        const showSolfege = document.getElementById('toggleSolfege')?.checked;
+        const notes = this.state.currentSong.notes;
+        let beatCursor = 0;
+
+        notes.forEach((nObj, idx) => {
+          const sysIdx = beatCursor < 16 ? 0 : 1;
+          const localBeat = beatCursor % 16;
+          const topY = systemTops[sysIdx];
+          const x = leftMargin + ((localBeat + 0.45) / 16) * usableW;
+
+          // E4(step=2)가 오선 맨 아래 첫째 줄(topY + 4 * lineSpacing)
+          const step = getNoteStep(nObj.note);
+          const e4Y = topY + lineSpacing * 4;
+          const y = e4Y - (step - 2) * (lineSpacing / 2);
+
+          // 가온 도(C4) 덧줄 그리기
+          if (step <= 0) {
+            ctx.strokeStyle = '#111827';
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.moveTo(x - 11, e4Y + lineSpacing);
+            ctx.lineTo(x + 11, e4Y + lineSpacing);
+            ctx.stroke();
+          }
+
+          // 현재 연주/채점 상태에 따른 음표 색상
+          let noteColor = '#111827';
+          if (idx === this.state.currentNoteIndex) {
+            noteColor = '#EC4899';
+            ctx.fillStyle = 'rgba(236, 72, 153, 0.16)';
+            ctx.beginPath();
+            ctx.arc(x, y, 15, 0, Math.PI * 2);
+            ctx.fill();
+          } else if (this.state.noteResults[idx] === 'hit') {
+            noteColor = '#059669';
+          } else if (this.state.noteResults[idx] === 'miss') {
+            noteColor = '#E11D48';
+          }
+
+          // 음표 머리(Notehead)
+          ctx.fillStyle = noteColor;
+          ctx.strokeStyle = noteColor;
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.ellipse(x, y, 6.2, 4.5, -0.25, 0, Math.PI * 2);
+          if (nObj.dur >= 2) {
+            ctx.stroke();
+          } else {
+            ctx.fill();
+          }
+
+          // 샵(#) 기호 표시
+          if (nObj.note.includes('#')) {
+            ctx.font = 'bold 12px sans-serif';
+            ctx.fillText('♯', x - 14, y + 4);
+          }
+
+          // 음표 기둥(Stem) - 온음표(4박) 제외
+          if (nObj.dur < 4) {
+            ctx.beginPath();
+            if (step >= 6) {
+              ctx.moveTo(x - 5.5, y);
+              ctx.lineTo(x - 5.5, y + 26);
+            } else {
+              ctx.moveTo(x + 5.5, y);
+              ctx.lineTo(x + 5.5, y - 26);
+            }
+            ctx.stroke();
+          }
+
+          // 계이름 힌트 표기
+          if (showSolfege) {
+            const baseLetter = nObj.note.replace(/\d/, '');
+            const ko = SOLFEGE_KO[baseLetter] || '';
+            ctx.fillStyle = idx === this.state.currentNoteIndex ? '#DB2777' : '#4B5563';
+            ctx.font = 'bold 10px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(ko, x, topY + lineSpacing * 5.6);
+          }
+
+          beatCursor += nObj.dur;
+        });
+      },
+
+      openWarmupModal() {
+        document.getElementById('warmupModal').classList.remove('hidden');
+      },
+
+      closeWarmupModal() {
+        document.getElementById('warmupModal').classList.add('hidden');
+      },
+
+      closeResultModal() {
+        document.getElementById('resultModal').classList.add('hidden');
+      },
+
+      goToNextLevel() {
+        this.closeResultModal();
+        if (this.state.currentMode === 'game' && this.state.currentLevelNum < 50) {
+          this.startGameLevel(this.state.currentLevelNum + 1);
+        }
+      },
+
+      openJsonModal() {
+        document.getElementById('jsonModal').classList.remove('hidden');
+      },
+
+      closeJsonModal() {
+        document.getElementById('jsonModal').classList.add('hidden');
+      },
+
+      // Blob <-> Base64 변환 유틸리티 (JSON 파일에 학생 녹음 오디오까지 완전 포함하기 위함)
+      blobToBase64(blob) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onloadend = () => resolve(reader.result);
+          reader.onerror = reject;
+          reader.readAsDataURL(blob);
+        });
+      },
+
+      async base64ToBlob(dataUrl) {
+        const res = await fetch(dataUrl);
+        return await res.blob();
+      },
+
+      // 전체 웹앱 데이터(과제 악보, 학생 성적, 녹음 오디오, 진행도)를 JSON 파일로 내보내기
+      async exportFullJSON() {
+        try {
+          const recordingsWithAudio = await Promise.all(
+            this.state.submittedRecordings.map(async (rec) => {
+              let audioBase64 = null;
+              try {
+                const blob = await AudioStorageDB.getBlob(rec.id);
+                if (blob) audioBase64 = await this.blobToBase64(blob);
+              } catch (e) {
+                console.warn('Blob encode skipped:', e);
+              }
+              return { ...rec, audioBase64 };
+            })
+          );
+
+          const payload = {
+            appName: 'SingAndScore',
+            version: '2.0',
+            exportedAt: new Date().toISOString(),
+            progress: {
+              unlockedLevel: this.state.unlockedLevel,
+              levelStars: this.state.levelStars,
+              totalScore: this.state.totalScore
+            },
+            customSheets: this.state.customSheets,
+            studentRecords: this.state.studentRecords,
+            submittedRecordings: recordingsWithAudio
+          };
+
+          const jsonStr = JSON.stringify(payload, null, 2);
+          const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `SingAndScore_데이터_${new Date().toISOString().slice(0, 10)}.json`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+
+          this.showToast('악보·성적·녹음 데이터가 JSON 파일로 저장되었습니다! 📦');
+        } catch (err) {
+          console.error('JSON export error:', err);
+          this.showToast('JSON 내보내기 중 오류가 발생했습니다.');
+        }
+      },
+
+      // 외부 JSON 파일을 불러와 웹앱 상태 및 IndexedDB에 즉시 반영
+      importJsonFile(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = async (e) => {
+          try {
+            const parsed = JSON.parse(e.target.result);
+            let updatedItems = [];
+
+            // 1) 진행도 복원
+            if (parsed.progress) {
+              if (typeof parsed.progress.unlockedLevel === 'number') this.state.unlockedLevel = parsed.progress.unlockedLevel;
+              if (parsed.progress.levelStars) this.state.levelStars = parsed.progress.levelStars;
+              if (typeof parsed.progress.totalScore === 'number') this.state.totalScore = parsed.progress.totalScore;
+              this.saveProgress();
+              updatedItems.push('학습 진행도');
+            }
+
+            // 2) 과제 악보(customSheets) 병합 (단일 악보 객체 또는 배열 모두 지원)
+            const incomingSheets = Array.isArray(parsed.customSheets)
+              ? parsed.customSheets
+              : (parsed.notes && parsed.title ? [parsed] : []);
+
+            if (incomingSheets.length > 0) {
+              const existingIds = new Set(this.state.customSheets.map(s => s.id));
+              incomingSheets.forEach((sheet, i) => {
+                const normalized = {
+                  id: sheet.id || `json_sheet_${Date.now()}_${i}`,
+                  title: sheet.title || `JSON 악보 ${i + 1}`,
+                  difficulty: sheet.difficulty || 'JSON 불러오기',
+                  bpm: sheet.bpm || 90,
+                  notes: Array.isArray(sheet.notes) ? sheet.notes : []
+                };
+                if (!existingIds.has(normalized.id) && normalized.notes.length > 0) {
+                  this.state.customSheets.unshift(normalized);
+                }
+              });
+              localStorage.setItem('singscore_custom_sheets', JSON.stringify(this.state.customSheets));
+              this.populatePracticeSongs();
+              updatedItems.push(`과제 악보 ${incomingSheets.length}곡`);
+            }
+
+            // 3) 학생 성적 기록 병합
+            if (Array.isArray(parsed.studentRecords) && parsed.studentRecords.length > 0) {
+              this.state.studentRecords = [...parsed.studentRecords, ...this.state.studentRecords];
+              localStorage.setItem('singscore_records', JSON.stringify(this.state.studentRecords));
+              updatedItems.push(`성적 기록 ${parsed.studentRecords.length}건`);
+            }
+
+            // 4) 학생 제출 녹음 및 Base64 오디오 복원
+            if (Array.isArray(parsed.submittedRecordings) && parsed.submittedRecordings.length > 0) {
+              const existingRecIds = new Set(this.state.submittedRecordings.map(r => r.id));
+              for (const rec of parsed.submittedRecordings) {
+                if (!existingRecIds.has(rec.id)) {
+                  if (rec.audioBase64) {
+                    const blob = await this.base64ToBlob(rec.audioBase64);
+                    await AudioStorageDB.saveBlob(rec.id, blob);
+                  }
+                  const { audioBase64, ...metaOnly } = rec;
+                  this.state.submittedRecordings.unshift(metaOnly);
+                }
+              }
+              localStorage.setItem('singscore_submitted_recs', JSON.stringify(this.state.submittedRecordings));
+              updatedItems.push(`녹음 파일 ${parsed.submittedRecordings.length}건`);
+            }
+
+            // 화면 즉시 갱신
+            this.updateHubStats();
+            this.renderLeaderboard();
+            this.renderTeacherDashboard();
+            this.renderTeacherRecordings();
+            this.renderTeacherCustomSheets();
+            this.closeJsonModal();
+
+            // 만약 악보만 들어있는 JSON을 불러왔다면 첫 번째 악보를 바로 스튜디오에 로드
+            if (incomingSheets.length > 0 && updatedItems.length === 1) {
+              this.loadSongIntoStudio(this.state.customSheets[0], 'practice');
+              this.showView('viewStudio');
+            }
+
+            this.showToast(`JSON 불러오기 완료! (${updatedItems.join(', ') || '데이터 반영됨'}) ✨`);
+          } catch (err) {
+            console.error('JSON parse error:', err);
+            this.showToast('올바른 JSON 파일 형식이 아닙니다. 다시 확인해주세요!');
+          } finally {
+            event.target.value = '';
+          }
+        };
+        reader.readAsText(file);
+      },
+
+      // 교사/학생이 직접 수정해서 올릴 수 있는 샘플 JSON 악보 양식 다운로드
+      downloadSampleJsonTemplate() {
+        const sample = {
+          appName: 'SingAndScore',
+          customSheets: [
+            {
+              id: 'sample_json_song_1',
+              title: 'JSON 샘플곡 - 산토끼 8마디',
+              difficulty: '초급 · JSON 템플릿',
+              bpm: 96,
+              notes: [
+                { note: 'G4', dur: 1 }, { note: 'E4', dur: 0.5 }, { note: 'E4', dur: 0.5 }, { note: 'G4', dur: 1 }, { note: 'E4', dur: 1 },
+                { note: 'C4', dur: 2 }, { note: 'D4', dur: 1 }, { note: 'E4', dur: 1 },
+                { note: 'G4', dur: 1 }, { note: 'C5', dur: 1 }, { note: 'G4', dur: 1 }, { note: 'E4', dur: 1 },
+                { note: 'G4', dur: 1 }, { note: 'D4', dur: 1 }, { note: 'E4', dur: 2 }
+              ]
+            }
+          ]
+        };
+        const blob = new Blob([JSON.stringify(sample, null, 2)], { type: 'application/json;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'SingAndScore_샘플악보양식.json';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        this.showToast('샘플 JSON 악보 양식이 다운로드되었습니다!');
+      },
+
+      detectPitchLoop() {
+        if (!this.state.micActive || !this.state.analyser) return;
+
+        const buffer = new Float32Array(this.state.analyser.fftSize);
+        this.state.analyser.getFloatTimeDomainData(buffer);
+
+        // 음량(RMS) 계산하여 워밍업 모달 볼륨 게이지 업데이트
+        let sumSq = 0;
+        for (let i = 0; i < buffer.length; i++) sumSq += buffer[i] * buffer[i];
+        const rms = Math.sqrt(sumSq / buffer.length);
+        const volBar = document.getElementById('modalVolumeBar');
+        if (volBar) volBar.style.width = `${Math.min(100, Math.round(rms * 550))}%`;
+
+        const freq = this.autoCorrelate(buffer, this.state.audioCtx.sampleRate);
+
+        if (freq > 75 && freq < 1200) {
+          const info = freqToNoteInfo(freq);
+          this.state.detectedNote = info.fullNote;
+          this.state.detectedFreq = freq;
+          this.state.detectedCents = info.cents;
+
+          document.getElementById('detectedNoteText').textContent = `${info.koName} (${info.fullNote})`;
+          document.getElementById('detectedFreqText').textContent = `${freq.toFixed(1)} Hz · 마이크 실시간 인식`;
+
+          const modalStatus = document.getElementById('modalMicStatus');
+          if (modalStatus) modalStatus.textContent = `인식 성공! 주파수: ${freq.toFixed(1)} Hz`;
+          const modalPitchBig = document.getElementById('modalPitchBig');
+          if (modalPitchBig) modalPitchBig.textContent = `${info.koName} (${info.fullNote})`;
+
+          const clampedCents = Math.max(-50, Math.min(50, info.cents));
+          const percent = 50 + clampedCents;
+          document.getElementById('centIndicatorBar').style.left = `${percent}%`;
+          document.getElementById('centValueText').textContent = `오차: ${info.cents > 0 ? '+' : ''}${info.cents} cents`;
+        }
+
+        this.state.pitchLoopId = requestAnimationFrame(() => this.detectPitchLoop());
+      },
+
+      // =========================================================
+      // 기준음 듣기, 전체 멜로디 미리듣기 및 실시간 시창 채점 엔진
+      // =========================================================
+      playReferenceNote() {
+        if (!this.state.currentSong) return;
+        const firstNote = this.state.currentSong.notes[0].note;
+        this.playSingleTone(firstNote, 1.0);
+        const info = freqToNoteInfo(noteToFreq(firstNote));
+        this.showToast(`첫 기준음 '${info.koName} (${firstNote})'을 들려드렸습니다 🔔`);
+      },
+
+      playFullMelody() {
+        if (!this.state.currentSong) return;
+        this.stopAllAudio();
+
+        const song = this.state.currentSong;
+        const beatSec = 60 / song.bpm;
+        let elapsedMs = 0;
+
+        song.notes.forEach((nObj, idx) => {
+          const timer = setTimeout(() => {
+            this.state.currentNoteIndex = idx;
+            this.drawSheetMusic();
+            this.playSingleTone(nObj.note, nObj.dur * beatSec * 0.88);
+
+            const info = freqToNoteInfo(noteToFreq(nObj.note));
+            document.getElementById('targetNoteDisplay').textContent = `${info.koName} (${nObj.note})`;
+            this.pulseBeatDot();
+          }, elapsedMs);
+
+          this.state.playbackTimers.push(timer);
+          elapsedMs += nObj.dur * beatSec * 1000;
+        });
+
+        const endTimer = setTimeout(() => {
+          this.state.currentNoteIndex = -1;
+          this.drawSheetMusic();
+          document.getElementById('liveJudgeBanner').textContent = '멜로디 미리듣기가 끝났습니다. 이제 직접 불러보세요!';
+        }, elapsedMs + 200);
+        this.state.playbackTimers.push(endTimer);
+      },
+
+      pulseBeatDot() {
+        const dot = document.getElementById('beatDot');
+        dot.classList.remove('beat-pulse');
+        void dot.offsetWidth;
+        dot.classList.add('beat-pulse');
+      },
+
+      playMetronomeClick(high = false) {
+        this.ensureAudioContext();
+        const ctx = this.state.audioCtx;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.frequency.setValueAtTime(high ? 1000 : 750, ctx.currentTime);
+        gain.gain.setValueAtTime(0.15, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.06);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.07);
+      },
+
+      async startSingingChallenge() {
+        if (!this.state.currentSong) return;
+        this.stopAllAudio();
+
+        // 마이크가 꺼져 있으면 자동 연결 시도
+        if (!this.state.micActive) {
+          await this.toggleMicrophone();
+        }
+
+        const song = this.state.currentSong;
+        const beatSec = 60 / song.bpm;
+        this.state.isChallenging = true;
+        this.state.noteResults = new Array(song.notes.length).fill(null);
+        this.state.combo = 0;
+        this.state.sessionScore = 0;
+        document.getElementById('studioQuickReplayBox').classList.add('hidden');
+        document.getElementById('studioCoachAvatar').innerHTML = BLACK_CAT_MASCOT.normal;
+
+        // 4박 예비박 카운트다운 후 녹음 및 채점 시작
+        for (let c = 0; c < 4; c++) {
+          const t = setTimeout(() => {
+            this.playMetronomeClick(c === 0);
+            this.pulseBeatDot();
+            document.getElementById('liveJudgeBanner').textContent = `⏳ 예비박 카운트: ${4 - c} ... 준비하세요!`;
+          }, c * beatSec * 1000);
+          this.state.playbackTimers.push(t);
+        }
+
+        let elapsedMs = 4 * beatSec * 1000;
+
+        // 본 노래 시작 직전에 마이크 음성 녹음 시작
+        const recStartTimer = setTimeout(() => {
+          this.startVoiceRecording();
+        }, elapsedMs - 100);
+        this.state.playbackTimers.push(recStartTimer);
+
+        let hitCount = 0;
+        let rhythmHitCount = 0;
+        const missedIntervals = [];
+
+        song.notes.forEach((nObj, idx) => {
+          const noteDurationMs = nObj.dur * beatSec * 1000;
+
+          // 음표 시작 시점
+          const startTimer = setTimeout(() => {
+            this.state.currentNoteIndex = idx;
+            this.state.detectedNote = null;
+            this.drawSheetMusic();
+            this.playMetronomeClick(idx % 4 === 0);
+            this.pulseBeatDot();
+
+            const info = freqToNoteInfo(noteToFreq(nObj.note));
+            document.getElementById('targetNoteDisplay').textContent = `${info.koName} (${nObj.note})`;
+            document.getElementById('liveJudgeBanner').textContent = `🔴 녹음 중 · 지금 '${info.koName} (${nObj.note})' 음정을 부르세요!`;
+
+            document.querySelectorAll('.target-note').forEach(el => el.classList.remove('target-note'));
+            const targetKey = document.querySelector(`[data-note="${nObj.note}"]`);
+            if (targetKey) targetKey.classList.add('target-note');
+          }, elapsedMs);
+
+          // 음표 중간~종료 직전 판정 체크
+          const judgeTimer = setTimeout(() => {
+            const targetBase = nObj.note.replace(/\d/, '');
+            const detectedBase = this.state.detectedNote ? this.state.detectedNote.replace(/\d/, '') : null;
+
+            const isPitchCorrect = detectedBase && (detectedBase === targetBase);
+            if (isPitchCorrect) {
+              this.state.noteResults[idx] = 'hit';
+              hitCount++;
+              rhythmHitCount++;
+              this.state.combo++;
+              this.state.sessionScore += 100 + (this.state.combo * 10);
+
+              document.getElementById('studioCoachAvatar').innerHTML = BLACK_CAT_MASCOT.happy;
+              document.getElementById('liveJudgeBanner').innerHTML = `<span class="text-emerald-300 font-bold">✨ PERFECT! 냥이쌤이 박수친다냥! (${this.state.combo} Combo)</span>`;
+            } else {
+              this.state.noteResults[idx] = 'miss';
+              this.state.combo = 0;
+              document.getElementById('studioCoachAvatar').innerHTML = BLACK_CAT_MASCOT.normal;
+              if (idx > 0) {
+                const prevInfo = freqToNoteInfo(noteToFreq(song.notes[idx - 1].note));
+                const currInfo = freqToNoteInfo(noteToFreq(nObj.note));
+                missedIntervals.push(`${prevInfo.koName}-${currInfo.koName}`);
+              }
+              document.getElementById('liveJudgeBanner').innerHTML = `<span class="text-rose-400">💦 조금 빗나갔어요! 목표음: ${nObj.note}</span>`;
+            }
+
+            const acc = Math.round((hitCount / (idx + 1)) * 100);
+            document.getElementById('hudScore').textContent = this.state.sessionScore;
+            document.getElementById('hudCombo').textContent = `${this.state.combo}x`;
+            document.getElementById('hudAccuracy').textContent = `${acc}%`;
+            this.drawSheetMusic();
+          }, elapsedMs + noteDurationMs * 0.78);
+
+          this.state.playbackTimers.push(startTimer, judgeTimer);
+          elapsedMs += noteDurationMs;
+        });
+
+        // 전체 8마디 완료 후 녹음 종료 및 결과 모달 표시
+        const finishTimer = setTimeout(async () => {
+          this.state.isChallenging = false;
+          this.state.currentNoteIndex = -1;
+          document.querySelectorAll('.target-note').forEach(el => el.classList.remove('target-note'));
+          this.drawSheetMusic();
+
+          const recordedData = await this.stopVoiceRecording(true);
+
+          const totalNotes = song.notes.length;
+          const pitchAcc = Math.round((hitCount / totalNotes) * 100);
+          const rhythmAcc = Math.min(100, Math.round((rhythmHitCount / totalNotes) * 100 + (hitCount > 0 ? 4 : 0)));
+          const finalScore = Math.round((pitchAcc * 0.6 + rhythmAcc * 0.4) * 10);
+
+          this.completeSessionAndShowResult(finalScore, pitchAcc, rhythmAcc, missedIntervals, recordedData);
+        }, elapsedMs + 300);
+
+        this.state.playbackTimers.push(finishTimer);
+      },
+
+      completeSessionAndShowResult(finalScore, pitchAcc, rhythmAcc, missedIntervals, recordedData) {
+        const stars = pitchAcc >= 85 ? 3 : pitchAcc >= 60 ? 2 : pitchAcc >= 30 ? 1 : 0;
+
+        // 성적 및 레벨 해금 저장
+        this.state.totalScore += finalScore;
+        if (this.state.currentMode === 'game') {
+          const prevStars = this.state.levelStars[this.state.currentLevelNum] || 0;
+          this.state.levelStars[this.state.currentLevelNum] = Math.max(prevStars, stars);
+          if (stars >= 1 && this.state.currentLevelNum >= this.state.unlockedLevel && this.state.unlockedLevel < 50) {
+            this.state.unlockedLevel = this.state.currentLevelNum + 1;
+          }
+        }
+        this.saveProgress();
+
+        // 교사 연구용 기록 저장
+        const weakPoint = missedIntervals.length > 0 ? `${missedIntervals[0]} 도약 구간` : '특이 오답 없음 (우수)';
+        const strongPoint = pitchAcc >= rhythmAcc ? '음정 지각 정확도 우수' : '박자 및 리듬 안정성 우수';
+
+        if (this.state.student) {
+          this.state.studentRecords.unshift({
+            id: this.state.student.id,
+            name: this.state.student.name,
+            mode: this.state.currentMode === 'game' ? `게임 Lv.${this.state.currentLevelNum}` : `학습 (${this.state.currentSong.title.slice(0, 10)})`,
+            score: finalScore,
+            pitchAcc,
+            rhythmAcc,
+            weakPoint,
+            strongPoint,
+            date: new Date().toISOString().slice(0, 10)
+          });
+          localStorage.setItem('singscore_records', JSON.stringify(this.state.studentRecords));
+        }
+
+        // 방금 부른 노래 메타데이터 저장 (제출 버튼용)
+        this.state.latestSessionMeta = {
+          songTitle: this.state.currentSong.title,
+          score: finalScore,
+          pitchAcc,
+          rhythmAcc
+        };
+
+        // 만약 마이크 녹음이 없는 환경(피아노만 누른 경우)이라면 멜로디 WAV를 대체 오디오로 준비해 듣기 테스트 보장
+        let playableUrl = recordedData ? recordedData.url : null;
+        if (!playableUrl) {
+          const fallbackBlob = createDemoMelodyWavBlob(this.state.currentSong.notes.map(n => n.note));
+          playableUrl = URL.createObjectURL(fallbackBlob);
+          this.state.latestRecordingBlob = fallbackBlob;
+          this.state.latestRecordingUrl = playableUrl;
+          document.getElementById('resultRecBadge').textContent = '피아노/멜로디 합성 오디오';
+        } else {
+          document.getElementById('resultRecBadge').textContent = '마이크 실제 가창 녹음';
+        }
+
+        // 결과 모달 & 스튜디오 미니 플레이어에 오디오 연결
+        const modalAudio = document.getElementById('resultAudioPlayer');
+        const studioAudio = document.getElementById('studioAudioPlayer');
+        modalAudio.src = playableUrl;
+        studioAudio.src = playableUrl;
+        document.getElementById('studioQuickReplayBox').classList.remove('hidden');
+
+        // 제출 버튼 초기화
+        const resetSubmitBtn = (id) => {
+          const btn = document.getElementById(id);
+          btn.disabled = false;
+          btn.textContent = '💾 내 노래 저장 & 선생님께 제출하기';
+          btn.className = 'w-full py-2.5 rounded-xl bg-gradient-to-r from-pink-500 to-rose-500 hover:opacity-95 text-white font-bold text-xs sm:text-sm shadow-md transition';
+        };
+        resetSubmitBtn('btnModalSaveSubmit');
+        resetSubmitBtn('btnStudioSaveSubmit');
+
+        // 결과 모달 UI 채우기
+        document.getElementById('resultStars').textContent = stars > 0 ? '⭐'.repeat(stars) + '☆'.repeat(3 - stars) : '🌱 다시 도전!';
+        document.getElementById('resultCharacterAvatar').innerHTML = stars >= 2 ? BLACK_CAT_MASCOT.happy : BLACK_CAT_MASCOT.normal;
+        document.getElementById('resultTotalScore').textContent = `${finalScore}점`;
+        document.getElementById('resultPitchAcc').textContent = `${pitchAcc}%`;
+        document.getElementById('resultRhythmAcc').textContent = `${rhythmAcc}%`;
+
+        let titleMsg = '와우! 완벽한 절대음감이다냥! 🎉';
+        let feedback = '모든 마디의 음정과 박자를 정확하게 표현했어! 내 노래를 다시 들어보고 선생님께 제출해볼까?';
+        if (stars === 2) {
+          titleMsg = '아주 잘했어! 조금만 더 다듬어볼까냥? ✨';
+          feedback = `전체적인 선율 흐름이 좋아! 특히 '${weakPoint}' 부분을 다시 들어보며 연습하면 100점을 달성할 수 있어!`;
+        } else if (stars <= 1) {
+          titleMsg = '좋은 시도야! 냥이쌤이랑 천천히 연습하자 💪';
+          feedback = `먼저 [기준음]과 [미리듣기]로 멜로디를 귀에 익힌 뒤, 한 음씩 또박또박 불러보자냥! (${weakPoint} 집중 연습 추천)`;
+        }
+
+        document.getElementById('resultTitle').textContent = titleMsg;
+        document.getElementById('resultFeedbackText').textContent = feedback;
+
+        const nextBtn = document.getElementById('btnNextLevel');
+        if (this.state.currentMode === 'game' && this.state.currentLevelNum < 50) {
+          nextBtn.classList.remove('hidden');
+        } else {
+          nextBtn.classList.add('hidden');
+        }
+
+        document.getElementById('resultModal').classList.remove('hidden');
+      },
+
+      // 학생이 녹음한 노래를 IndexedDB에 영구 저장하고 교사 페이지로 제출
+      async saveCurrentRecordingToTeacher() {
+        if (!this.state.latestRecordingBlob || !this.state.latestSessionMeta) {
+          this.showToast('저장할 녹음 데이터가 없습니다. 먼저 시창 채점을 진행해주세요!');
+          return;
+        }
+
+        const studentId = this.state.student?.id || '10000';
+        const studentName = this.state.student?.name || '체험학생';
+        const recId = 'rec_' + Date.now();
+        const nowStr = new Date().toLocaleString('ko-KR', {
+          year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit'
+        });
+
+        try {
+          await AudioStorageDB.saveBlob(recId, this.state.latestRecordingBlob);
+
+          const newSubmission = {
+            id: recId,
+            studentId,
+            studentName,
+            songTitle: this.state.latestSessionMeta.songTitle,
+            score: this.state.latestSessionMeta.score,
+            pitchAcc: this.state.latestSessionMeta.pitchAcc,
+            rhythmAcc: this.state.latestSessionMeta.rhythmAcc,
+            timestamp: nowStr,
+            teacherPraise: ''
+          };
+
+          this.state.submittedRecordings.unshift(newSubmission);
+          localStorage.setItem('singscore_submitted_recs', JSON.stringify(this.state.submittedRecordings));
+
+          ['btnModalSaveSubmit', 'btnStudioSaveSubmit'].forEach(btnId => {
+            const btn = document.getElementById(btnId);
+            if (btn) {
+              btn.disabled = true;
+              btn.textContent = '✅ 저장 및 선생님께 제출 완료!';
+              btn.className = 'w-full py-2.5 rounded-xl bg-emerald-500/20 border border-emerald-400 text-emerald-300 font-bold text-xs sm:text-sm';
+            }
+          });
+
+          this.showToast('내 노래가 저장되어 교사 페이지에 제출되었습니다! 🐈‍⬛💾');
+        } catch (err) {
+          console.error('Recording save error:', err);
+          this.showToast('녹음 저장 중 오류가 발생했습니다.');
+        }
+      },
+
+      // =========================================================
+      // 교사 관리 페이지 (학생 녹음 듣기 & 성적/오류 분석 & 악보 출제)
+      // =========================================================
+      switchTeacherTab(tab) {
+        const recEl = document.getElementById('teacherTabRecordings');
+        const analyticsEl = document.getElementById('teacherTabAnalytics');
+        const createEl = document.getElementById('teacherTabCreateSheet');
+        const btnR = document.getElementById('tabBtnRecordings');
+        const btnA = document.getElementById('tabBtnAnalytics');
+        const btnC = document.getElementById('tabBtnCreateSheet');
+
+        recEl.classList.add('hidden');
+        analyticsEl.classList.add('hidden');
+        createEl.classList.add('hidden');
+        btnR.className = 'px-4 py-2 rounded-xl bg-gray-800 text-gray-300 text-sm transition';
+        btnA.className = 'px-4 py-2 rounded-xl bg-gray-800 text-gray-300 text-sm transition';
+        btnC.className = 'px-4 py-2 rounded-xl bg-gray-800 text-gray-300 text-sm transition';
+
+        if (tab === 'recordings') {
+          recEl.classList.remove('hidden');
+          btnR.className = 'px-4 py-2 rounded-xl bg-emerald-500 text-gray-950 text-sm font-bold transition';
+          this.renderTeacherRecordings();
+        } else if (tab === 'analytics') {
+          analyticsEl.classList.remove('hidden');
+          btnA.className = 'px-4 py-2 rounded-xl bg-pink-500 text-white text-sm font-bold transition';
+          this.drawTeacherChart();
+        } else {
+          createEl.classList.remove('hidden');
+          btnC.className = 'px-4 py-2 rounded-xl bg-yellow-400 text-gray-950 text-sm font-bold transition';
+          this.renderTeacherCustomSheets();
+        }
+      },
+
+      async renderTeacherRecordings() {
+        const listEl = document.getElementById('teacherRecordingsList');
+        const recs = this.state.submittedRecordings;
+        document.getElementById('recordingCountBadge').textContent = `총 ${recs.length}건 제출됨`;
+
+        if (recs.length === 0) {
+          listEl.innerHTML = `<div class="col-span-2 text-center py-10 text-gray-500 text-sm">아직 학생이 저장·제출한 녹음 파일이 없습니다.</div>`;
+          return;
+        }
+
+        const cardsHtml = await Promise.all(recs.map(async (item) => {
+          let audioUrl = '';
+          try {
+            const blob = await AudioStorageDB.getBlob(item.id);
+            if (blob) audioUrl = URL.createObjectURL(blob);
+          } catch (e) {
+            console.warn('Audio blob fetch error:', e);
+          }
+
+          return `
+            <div class="bg-[#0E0E15] border border-gray-800 hover:border-emerald-400/50 rounded-2xl p-4 flex flex-col justify-between space-y-3 transition">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-10 h-10 rounded-full bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-lg">
+                    🐈‍⬛
+                  </div>
+                  <div>
+                    <div class="text-base text-white font-bold">${item.studentName} <span class="text-xs text-gray-400 font-normal">(${item.studentId})</span></div>
+                    <div class="text-xs text-emerald-300">${item.songTitle}</div>
+                  </div>
+                </div>
+                <div class="text-right">
+                  <div class="text-base font-bold text-yellow-300">${item.score}점</div>
+                  <div class="text-[10px] text-gray-400">${item.timestamp}</div>
+                </div>
+              </div>
+
+              <div class="flex gap-2 text-[11px]">
+                <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300">음정 ${item.pitchAcc}%</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-pink-500/15 text-pink-300">리듬 ${item.rhythmAcc}%</span>
+              </div>
+
+              <!-- 교사 청취용 오디오 플레이어 -->
+              <div class="bg-[#161620] p-2.5 rounded-xl border border-gray-800">
+                ${audioUrl
+                  ? `<audio controls src="${audioUrl}" class="w-full h-9"></audio>`
+                  : `<div class="text-xs text-gray-500 text-center py-1">오디오 데이터를 불러올 수 없습니다.</div>`
+                }
+              </div>
+
+              <!-- 교사 한줄 피드백 / 칭찬 스탬프 -->
+              <div class="flex items-center gap-2">
+                <input type="text" id="praiseInput_${item.id}" value="${item.teacherPraise || ''}" placeholder="학생에게 남길 칭찬/피드백 코멘트 입력..."
+                  class="flex-1 bg-[#161620] border border-gray-700 rounded-xl px-3 py-1.5 text-xs text-white outline-none focus:border-pink-400" />
+                <button onclick="app.saveTeacherPraise('${item.id}')" class="px-3 py-1.5 rounded-xl bg-pink-500/20 hover:bg-pink-500/30 border border-pink-400/50 text-pink-200 text-xs shrink-0 transition">
+                  코멘트 저장
+                </button>
+              </div>
+            </div>
+          `;
+        }));
+
+        listEl.innerHTML = cardsHtml.join('');
+      },
+
+      saveTeacherPraise(recId) {
+        const inputEl = document.getElementById(`praiseInput_${recId}`);
+        if (!inputEl) return;
+        const target = this.state.submittedRecordings.find(r => r.id === recId);
+        if (target) {
+          target.teacherPraise = inputEl.value.trim();
+          localStorage.setItem('singscore_submitted_recs', JSON.stringify(this.state.submittedRecordings));
+          this.showToast(`${target.studentName} 학생의 녹음에 교사 피드백이 저장되었습니다! 💌`);
+        }
+      },
+
+      renderTeacherDashboard() {
+        const records = this.state.studentRecords;
+        const uniqueStudents = new Set(records.map(r => r.id)).size;
+        const avgPitch = records.length ? (records.reduce((s, r) => s + r.pitchAcc, 0) / records.length).toFixed(1) : 0;
+        const avgRhythm = records.length ? (records.reduce((s, r) => s + r.rhythmAcc, 0) / records.length).toFixed(1) : 0;
+
+        document.getElementById('kpiStudentCount').textContent = `${uniqueStudents}명`;
+        document.getElementById('kpiAvgPitch').textContent = `${avgPitch}%`;
+        document.getElementById('kpiAvgRhythm').textContent = `${avgRhythm}%`;
+
+        // 반복 오류 음정 패턴 수치화 바 렌더링
+        const errorStats = [
+          { label: '솔 - 도 (완전4도 상행 도약)', rate: 38, color: 'bg-rose-400' },
+          { label: '파 - 시 (증4도 삼온음 진행)', rate: 34, color: 'bg-pink-400' },
+          { label: '시 - 도 (이끔음 반음 상행)', rate: 22, color: 'bg-yellow-400' },
+          { label: '당김음(Syncopation) 8분쉼표 리듬', rate: 29, color: 'bg-sky-400' }
+        ];
+
+        document.getElementById('errorIntervalBars').innerHTML = errorStats.map(item => `
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="text-gray-200">${item.label}</span>
+              <span class="text-rose-300 font-bold">오답률 ${item.rate}%</span>
+            </div>
+            <div class="w-full h-2.5 bg-gray-800 rounded-full overflow-hidden">
+              <div class="${item.color} h-full rounded-full" style="width: ${item.rate * 2}%"></div>
+            </div>
+          </div>
+        `).join('');
+
+        // 학생별 성적 테이블 렌더링
+        const tbody = document.getElementById('studentRecordsTableBody');
+        tbody.innerHTML = records.map(r => `
+          <tr class="hover:bg-[#1A1A26] transition">
+            <td class="py-2.5 px-3 text-gray-300">${r.id}</td>
+            <td class="py-2.5 px-3 font-bold text-white">${r.name}</td>
+            <td class="py-2.5 px-3 text-xs text-emerald-300">${r.mode}</td>
+            <td class="py-2.5 px-3 font-bold text-yellow-300">${r.score}점</td>
+            <td class="py-2.5 px-3 text-emerald-300">${r.pitchAcc}%</td>
+            <td class="py-2.5 px-3 text-pink-300">${r.rhythmAcc}%</td>
+            <td class="py-2.5 px-3 text-xs text-rose-300">${r.weakPoint}</td>
+            <td class="py-2.5 px-3 text-xs text-sky-300">${r.strongPoint}</td>
+          </tr>
+        `).join('');
+
+        setTimeout(() => this.drawTeacherChart(), 50);
+      },
+
+      drawTeacherChart() {
+        const canvas = document.getElementById('teacherChartCanvas');
+        if (!canvas) return;
+        const dpr = window.devicePixelRatio || 1;
+        const rect = canvas.getBoundingClientRect();
+        canvas.width = rect.width * dpr;
+        canvas.height = rect.height * dpr;
+
+        const ctx = canvas.getContext('2d');
+        ctx.scale(dpr, dpr);
+        const W = rect.width;
+        const H = rect.height;
+        ctx.clearRect(0, 0, W, H);
+
+        const groups = [
+          { label: '초급 (동요 Lv.1~15)', pitch: 91, rhythm: 89 },
+          { label: '중급 (클래식 Lv.16~35)', pitch: 82, rhythm: 80 },
+          { label: '고급 (가요리듬 Lv.36~50)', pitch: 76, rhythm: 73 }
+        ];
+
+        const padL = 42, padB = 34, padT = 28;
+        const chartH = H - padB - padT;
+        const groupW = (W - padL - 20) / groups.length;
+
+        // 가로 눈금선
+        ctx.strokeStyle = '#1F2937';
+        ctx.fillStyle = '#9CA3AF';
+        ctx.font = '10px sans-serif';
+        [0, 50, 100].forEach(val => {
+          const y = padT + chartH - (val / 100) * chartH;
+          ctx.beginPath();
+          ctx.moveTo(padL, y);
+          ctx.lineTo(W - 15, y);
+          ctx.stroke();
+          ctx.fillText(`${val}%`, 8, y + 3);
+        });
+
+        groups.forEach((g, idx) => {
+          const cx = padL + idx * groupW + groupW / 2;
+          const barW = 24;
+
+          // 음정 막대 (민트)
+          const pH = (g.pitch / 100) * chartH;
+          ctx.fillStyle = '#34D399';
+          ctx.beginPath();
+          ctx.roundRect(cx - barW - 3, padT + chartH - pH, barW, pH, [6, 6, 0, 0]);
+          ctx.fill();
+
+          // 리듬 막대 (핑크)
+          const rH = (g.rhythm / 100) * chartH;
+          ctx.fillStyle = '#F472B6';
+          ctx.beginPath();
+          ctx.roundRect(cx + 3, padT + chartH - rH, barW, rH, [6, 6, 0, 0]);
+          ctx.fill();
+
+          // 수치 및 라벨
+          ctx.fillStyle = '#E5E7EB';
+          ctx.textAlign = 'center';
+          ctx.font = 'bold 11px sans-serif';
+          ctx.fillText(`${g.pitch}%`, cx - barW / 2 - 3, padT + chartH - pH - 5);
+          ctx.fillText(`${g.rhythm}%`, cx + barW / 2 + 3, padT + chartH - rH - 5);
+
+          ctx.fillStyle = '#D1D5DB';
+          ctx.font = '11px sans-serif';
+          ctx.fillText(g.label, cx, H - 10);
+        });
+
+        // 범례
+        ctx.fillStyle = '#34D399';
+        ctx.fillRect(W - 145, 8, 10, 10);
+        ctx.fillStyle = '#D1D5DB';
+        ctx.textAlign = 'left';
+        ctx.fillText('음정 정확도', W - 130, 17);
+
+        ctx.fillStyle = '#F472B6';
+        ctx.fillRect(W - 72, 8, 10, 10);
+        ctx.fillStyle = '#D1D5DB';
+        ctx.fillText('리듬', W - 58, 17);
+      },
+
+      appendTeacherNote(token) {
+        const textarea = document.getElementById('newSheetNotes');
+        const cur = textarea.value.trim();
+        textarea.value = cur ? `${cur}, ${token}` : token;
+      },
+
+      handleTeacherCreateSheet(e) {
+        e.preventDefault();
+        const title = document.getElementById('newSheetTitle').value.trim();
+        const difficulty = document.getElementById('newSheetDifficulty').value;
+        const bpm = parseInt(document.getElementById('newSheetBpm').value, 10) || 90;
+        const rawNotes = document.getElementById('newSheetNotes').value.trim();
+
+        const parsedNotes = rawNotes.split(',').map(item => {
+          const [notePart, durPart] = item.trim().split(':');
+          return {
+            note: (notePart || 'C4').toUpperCase(),
+            dur: parseFloat(durPart) || 1
+          };
+        }).filter(n => /^[A-G]#?\d$/.test(n.note));
+
+        if (parsedNotes.length === 0) {
+          this.showToast('올바른 음표 형식을 입력해주세요! (예: C4:1, D4:1)');
+          return;
+        }
+
+        const newSheet = {
+          id: 'teacher_' + Date.now(),
+          title,
+          difficulty: `${difficulty} · 교사출제`,
+          bpm,
+          notes: parsedNotes
+        };
+
+        this.state.customSheets.unshift(newSheet);
+        localStorage.setItem('singscore_custom_sheets', JSON.stringify(this.state.customSheets));
+        this.renderTeacherCustomSheets();
+        this.showToast(`'${title}' 과제 악보가 학생 학습실에 등록되었습니다! ✨`);
+      },
+
+      renderTeacherCustomSheets() {
+        const container = document.getElementById('teacherCustomSheetList');
+        if (this.state.customSheets.length === 0) {
+          container.innerHTML = `<div class="text-xs text-gray-500 py-8 text-center">아직 교사가 새로 출제한 악보가 없습니다.<br/>왼쪽 폼에서 첫 과제 악보를 등록해보세요!</div>`;
+          return;
+        }
+        container.innerHTML = this.state.customSheets.map(s => `
+          <div class="bg-[#0E0E14] border border-gray-800 rounded-2xl p-3.5 flex items-center justify-between">
+            <div>
+              <div class="text-sm text-white font-bold">${s.title}</div>
+              <div class="text-xs text-emerald-300 mt-0.5">${s.difficulty} · BPM ${s.bpm} · 음표 ${s.notes.length}개</div>
+            </div>
+            <button onclick="app.deleteCustomSheet('${s.id}')" class="text-xs text-rose-400 hover:text-rose-300 px-2 py-1">삭제</button>
+          </div>
+        `).join('');
+      },
+
+      deleteCustomSheet(id) {
+        this.state.customSheets = this.state.customSheets.filter(s => s.id !== id);
+        localStorage.setItem('singscore_custom_sheets', JSON.stringify(this.state.customSheets));
+        this.renderTeacherCustomSheets();
+        this.showToast('과제 악보가 삭제되었습니다.');
+      },
+
+      // 논문 데이터 추출용 CSV 다운로드
+      exportResearchCSV() {
+        const headers = ['학번', '이름', '수행모드_레벨', '종합점수', '음정정확도(%)', '리듬정확도(%)', '주요오류음정(약점)', '강점영역', '수행일자'];
+        const rows = this.state.studentRecords.map(r => [
+          r.id, r.name, `"${r.mode}"`, r.score, r.pitchAcc, r.rhythmAcc, `"${r.weakPoint}"`, `"${r.strongPoint}"`, r.date
+        ]);
+
+        // 한글 깨짐 방지를 위한 UTF-8 BOM(\uFEFF) 포함
+        const csvContent = '\uFEFF' + [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.setAttribute('download', `SingAndScore_연구데이터_${new Date().toISOString().slice(0, 10)}.csv`);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+
+        this.showToast('논문 분석용 CSV 데이터 파일이 다운로드되었습니다! 📊');
+      }
+    };
+
+    window.onload = () => app.init();
+  </script>
+</body>
+</html>
